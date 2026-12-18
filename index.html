@@ -348,13 +348,13 @@ body.sidebar-hidden .sidebar-reveal{opacity:1;pointer-events:all}
 .nav-group-hdr .chev{margin-left:auto;font-size:12px;transition:transform .35s cubic-bezier(.34,1.56,.64,1);color:rgba(255,255,255,.3)}
 .nav-group-hdr.collapsed .chev{transform:rotate(-90deg)}
 .grp-icon{font-size:17px;flex-shrink:0;color:rgba(181,212,244,.55)}
-#sec-pendency-body .grp-icon,#sec-milestone-body .grp-icon,#sec-invoice-body .grp-icon,#sec-performance-body .grp-icon{color:rgba(181,212,244,.55)}
-#sec-performance-body .nav-item i{color:#93c5fd;opacity:.85;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
-#sec-performance-body .nav-item:hover i{transform:scale(1.18) rotate(-8deg)}
-#sec-performance-body .nav-item,#sec-milestone-body .nav-item,#sec-invoice-body .nav-item,#sec-pendency-body .nav-item{padding:7px 6px 7px 8px;color:#D3E0F2;font-size:13px}
-#sec-performance-body .nav-item:hover,#sec-milestone-body .nav-item:hover,#sec-invoice-body .nav-item:hover,#sec-pendency-body .nav-item:hover{color:#fff!important;background:rgba(255,255,255,.05);padding-left:22px!important}
-#sec-performance-body .nav-item:hover i,#sec-milestone-body .nav-item:hover i,#sec-invoice-body .nav-item:hover i,#sec-pendency-body .nav-item:hover i{transform:scale(1.18) rotate(-8deg);opacity:.9}
-#sec-performance-body .nav-item.active,#sec-milestone-body .nav-item.active,#sec-invoice-body .nav-item.active,#sec-pendency-body .nav-item.active{color:#fff!important;background:rgba(255,255,255,.08)!important}
+#sec-pendency-body .grp-icon,#sec-milestone-body .grp-icon,#sec-invoice-body .grp-icon,#sec-performance-body .grp-icon,#sec-profitability-body .grp-icon{color:rgba(181,212,244,.55)}
+#sec-performance-body .nav-item i,#sec-profitability-body .nav-item i{color:#93c5fd;opacity:.85;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+#sec-performance-body .nav-item:hover i,#sec-profitability-body .nav-item:hover i{transform:scale(1.18) rotate(-8deg)}
+#sec-performance-body .nav-item,#sec-milestone-body .nav-item,#sec-invoice-body .nav-item,#sec-pendency-body .nav-item,#sec-profitability-body .nav-item{padding:7px 6px 7px 8px;color:#D3E0F2;font-size:13px}
+#sec-performance-body .nav-item:hover,#sec-milestone-body .nav-item:hover,#sec-invoice-body .nav-item:hover,#sec-pendency-body .nav-item:hover,#sec-profitability-body .nav-item:hover{color:#fff!important;background:rgba(255,255,255,.05);padding-left:22px!important}
+#sec-performance-body .nav-item:hover i,#sec-milestone-body .nav-item:hover i,#sec-invoice-body .nav-item:hover i,#sec-pendency-body .nav-item:hover i,#sec-profitability-body .nav-item:hover i{transform:scale(1.18) rotate(-8deg);opacity:.9}
+#sec-performance-body .nav-item.active,#sec-milestone-body .nav-item.active,#sec-invoice-body .nav-item.active,#sec-pendency-body .nav-item.active,#sec-profitability-body .nav-item.active{color:#fff!important;background:rgba(255,255,255,.08)!important}
 .nav-items-wrap{overflow:hidden;transition:max-height .35s cubic-bezier(.34,1.56,.64,1);position:relative;padding-left:38px}
 .nav-items-wrap::before{content:'';position:absolute;left:38px;top:0;bottom:8px;width:1px;background:rgba(255,255,255,.12)}
 .nav-items-wrap .nav-item{padding-left:10px;position:relative;margin-left:0;transition:background .15s,color .12s,transform .12s,padding-left .2s}
@@ -1347,6 +1347,22 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
         </div>
       </div><!-- /sec-performance-body -->
 
+      <div class="nav-section-divider"></div>
+
+      <!-- Job Profitability: GP% = Profit ÷ Revenue (same rules as the Internal Audit dashboard) -->
+      <div class="nav-section-hdr pendency" id="sec-profitability-hdr" onclick="toggleSection('profitability')">
+        <i class="ti ti-chart-line" style="font-size:10px"></i>Job Profitability
+        <i class="ti ti-chevron-down sec-chev"></i>
+      </div>
+      <div class="nav-section-body" id="sec-profitability-body">
+        <div class="nav-item" data-tooltip="Jobs whose GP% is below 0%" onclick="caGpMode='loss';setPage('low-profit','Jobs with Losses','Job Profitability',this)">
+          <i class="ti ti-trending-down"></i><span class="nav-item-label">Jobs with Losses</span><span class="nav-badge hidden" id="badge-gp-loss">0</span>
+        </div>
+        <div class="nav-item" data-tooltip="Jobs whose GP% is from 0% to under 5%" onclick="caGpMode='low';setPage('low-profit','Jobs with Profit 0% to 5%','Job Profitability',this)">
+          <i class="ti ti-percentage"></i><span class="nav-item-label">Jobs with Profit 0% to 5%</span><span class="nav-badge hidden" id="badge-gp-low">0</span>
+        </div>
+      </div><!-- /sec-profitability-body -->
+
       </div><!-- /sidebar-nav-scroll -->
       </div><!-- /sidebar-main-col -->
       </div><!-- /sidebar-body-row -->
@@ -1622,6 +1638,109 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
               <th class="col-grand">Grand Total</th>
             </tr></thead>
             <tbody id="tbody-open-jobs"><tr><td colspan="99" style="text-align:center;padding:32px;color:var(--text3)">Loading data…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PAGE: Job Profitability (Jobs with Losses / Jobs with Profit 0% to 5%) -->
+      <div class="page" id="page-low-profit">
+        <div class="filter-bar" id="filterbar-low-profit">
+          <span class="filter-label">Report View</span>
+          <select class="filter-select" id="view-low-profit" onchange="onViewChange('low-profit')">
+            <option value="monthly">Monthly View</option>
+            <option value="fortnightly">Fortnightly View</option>
+            <option value="weekly">Weekly View</option>
+            <option value="quarterly">Quarterly View</option>
+            <option value="yearly">Yearly View</option>
+            <option value="custom">Custom Range</option>
+          </select>
+          <div id="fc-monthly-low-profit" style="display:flex;align-items:center;gap:8px">
+            <span class="filter-label">From</span>
+            <div class="mp-wrap"><div class="mp-trigger" onclick="togglePicker('mp-from-low-profit')"><i class="ti ti-calendar-event"></i><span id="mp-from-low-profit-lbl">Pick Month</span></div><div class="mp-dropdown hidden" id="mp-from-low-profit"></div></div>
+            <span class="filter-label">To</span>
+            <div class="mp-wrap"><div class="mp-trigger" onclick="togglePicker('mp-to-low-profit')"><i class="ti ti-calendar-event"></i><span id="mp-to-low-profit-lbl">Pick Month</span></div><div class="mp-dropdown hidden" id="mp-to-low-profit"></div></div>
+          </div>
+          <div id="fc-weekly-low-profit" style="display:none;align-items:center;gap:8px">
+            <span class="filter-label">Month</span>
+            <div class="mp-wrap"><div class="mp-trigger" onclick="togglePicker('mp-wk-low-profit')"><i class="ti ti-calendar-event"></i><span id="mp-wk-low-profit-lbl">Pick Month</span></div><div class="mp-dropdown hidden" id="mp-wk-low-profit"></div></div>
+          </div>
+          <div id="fc-quarterly-low-profit" style="display:none;align-items:center;gap:8px">
+            <span class="filter-label">Quarter</span>
+            <select class="filter-select" id="quarter-low-profit" onchange="renderPage('low-profit')" style="min-width:160px">
+              <option value="1">Q1 (Jan – Mar)</option>
+              <option value="2">Q2 (Apr – Jun)</option>
+              <option value="3">Q3 (Jul – Sep)</option>
+              <option value="4">Q4 (Oct – Dec)</option>
+            </select>
+          </div>
+          <div id="fc-yearly-low-profit" style="display:none;align-items:center;gap:8px">
+            <span class="filter-label">Financial Year</span>
+            <span id="fy-label-low-profit" style="font-size:12px;color:var(--text2);font-weight:500;white-space:nowrap">Auto-detected</span>
+          </div>
+          <div id="fc-custom-low-profit" style="display:none;align-items:center;gap:8px">
+            <span class="filter-label">From</span>
+            <div class="dp-wrap"><div class="dp-trigger" onclick="togglePicker('dp-cfrom-low-profit')"><i class="ti ti-calendar-event"></i><span id="dp-cfrom-low-profit-lbl" class="dp-placeholder">Pick Date</span></div><div class="dp-dropdown hidden" id="dp-cfrom-low-profit"></div></div>
+            <span class="filter-sep">–</span>
+            <span class="filter-label">To</span>
+            <div class="dp-wrap"><div class="dp-trigger" onclick="togglePicker('dp-cto-low-profit')"><i class="ti ti-calendar-event"></i><span id="dp-cto-low-profit-lbl" class="dp-placeholder">Pick Date</span></div><div class="dp-dropdown hidden" id="dp-cto-low-profit"></div></div>
+          </div>
+          <div class="add-filters-wrap" id="afw-low-profit">
+            <button class="add-filters-btn" id="afb-low-profit" onclick="toggleAddFilters('low-profit')">
+              <i class="ti ti-adjustments-horizontal" style="font-size:13px"></i> Filters
+            </button>
+            <div class="add-filters-panel" id="afp-low-profit">
+              <div class="add-filter-row">
+                <div class="add-filter-label">Branch</div>
+                <div class="ms-wrap" id="msw-branch-low-profit" style="width:100%">
+                  <div class="ms-trigger" onclick="toggleMs('branch-low-profit')" style="width:100%;box-sizing:border-box"><i class="ti ti-building ms-icon"></i><span class="ms-label" id="msl-branch-low-profit">All Branches</span><i class="ti ti-chevron-down ms-caret"></i></div>
+                  <div class="ms-dropdown" id="msd-branch-low-profit"></div>
+                </div>
+              </div>
+              <div class="add-filter-row">
+                <div class="add-filter-label">Job Owner</div>
+                <div class="ms-wrap" id="msw-owner-low-profit" style="width:100%">
+                  <div class="ms-trigger" onclick="toggleMs('owner-low-profit')" style="width:100%;box-sizing:border-box"><i class="ti ti-user ms-icon"></i><span class="ms-label" id="msl-owner-low-profit">All Owners</span><i class="ti ti-chevron-down ms-caret"></i></div>
+                  <div class="ms-dropdown" id="msd-owner-low-profit"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button class="dv-btn" onclick="refreshData('low-profit')" style="display:inline-flex;align-items:center;gap:5px"><i class="ti ti-refresh" style="font-size:13px"></i> Refresh</button>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi blue">
+            <div class="kpi-top"><i class="kpi-icon-sm ti ti-chart-bar blue"></i><span class="kpi-lbl">Total Jobs</span></div>
+            <div class="kpi-val blue" id="kv-lp-total">—</div>
+            <div class="kpi-sub" id="kv-lp-period">All jobs in period</div>
+          </div>
+          <div class="kpi orange">
+            <div class="kpi-top"><span class="kpi-dot orange"></span><span class="kpi-lbl" id="kl-lp-flagged">Jobs with Losses</span></div>
+            <div class="kpi-val orange" id="kv-lp-flagged">—</div>
+            <div class="kpi-sub" id="ks-lp-flagged">GP% below 0%</div>
+          </div>
+          <div class="kpi red">
+            <div class="kpi-top"><i class="kpi-icon-sm ti ti-percentage red"></i><span class="kpi-lbl">% of such jobs</span></div>
+            <div class="kpi-val red" id="kv-lp-pct">—</div>
+            <div class="kpi-sub" id="kv-lp-pct-sub">% of total jobs</div>
+          </div>
+        </div>
+
+        <div class="sec-hd">
+          <div class="sec-title" id="st-low-profit">Branch › Job Owner — Jobs with Losses</div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <div class="sec-ct" id="sc-low-profit">Loading…</div>
+            <div style="width:1px;height:14px;background:var(--border);margin:0 2px"></div>
+            <button class="ec-btn" data-state="collapsed" onclick="toggleExpandCollapse('low-profit', this)"><i class="ti ti-chevrons-down" style="font-size:12px"></i> Expand All</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table id="tbl-low-profit">
+            <thead><tr id="thead-low-profit">
+              <th style="min-width:170px">Branch / Job Owner</th>
+              <th class="col-grand">Grand Total</th>
+            </tr></thead>
+            <tbody id="tbody-low-profit"><tr><td colspan="99" style="text-align:center;padding:32px;color:var(--text3)">Loading data…</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -2125,7 +2244,7 @@ function updateMainMetricsBadges(skipPage) {
   // additional-filter logic), instead of a hand-duplicated calculation
   // that could drift out of sync.
   const renderFns = [
-    renderUnbilledRev, renderUnpostedCost, renderOpenJobs
+    renderUnbilledRev, renderUnpostedCost, renderOpenJobs, renderLowProfit
   ];
   renderFns.forEach(fn => { try { fn(); } catch(e) { console.warn('[badges] render failed:', fn.name, e); } });
 }
@@ -3337,7 +3456,7 @@ function setPage(pageId, title, group, el) {
   if (pageId === 'usage') loadUsageAnalytics();
   if (pageId === 'feedback') loadFeedback();
   // Render report pages lazily — only when the user actually navigates to them
-  const reportPages = ['summary','open-jobs','total-jobs','unbilled-rev','unposted-cost','revenue-not-billed','cost-not-posted']; // trimmed to the pages that actually exist and render (some ids are aliases of the same div - see pageIdMap above); job-profit/low-profit removed per request
+  const reportPages = ['summary','open-jobs','total-jobs','low-profit','unbilled-rev','unposted-cost','revenue-not-billed','cost-not-posted']; // trimmed to the pages that actually exist and render (some ids are aliases of the same div - see pageIdMap above); job-profit/low-profit removed per request
   // Draw once the data has loaded, even when this person has no jobs here -
   // otherwise the page stays on "Loading data…" instead of "No data"
   if (reportPages.includes(pageId) && rawSRR.length) renderPage(pageId);
@@ -3953,6 +4072,7 @@ function renderPage(pageId) {
   if (pageId === 'summary')            renderSummary();
   if (pageId === 'total-jobs')         renderTotalJobs();
   if (pageId === 'open-jobs')          renderOpenJobs();
+  if (pageId === 'low-profit')         renderLowProfit();
   if (pageId === 'revenue-not-billed' || pageId === 'unbilled-rev') renderUnbilledRev();
   if (pageId === 'cost-not-posted'    || pageId === 'unposted-cost') renderUnpostedCost();
   restoreOpenRows(pageId, openRows);
@@ -4403,6 +4523,113 @@ function renderOpenJobs() {
 
   if(!Object.keys(flaggedMap).length) h = emptyStateRow('clear', 'All clear!', 'No open jobs for this period.');
   const tbody=document.getElementById('tbody-open-jobs'); if(tbody)tbody.innerHTML=h;
+}
+
+// ── RENDER: Job Profitability (Jobs with Losses / Jobs with Profit 0% to 5%) ──
+// Same rules as the Internal Audit dashboard's SAR USA Job Profitability:
+//   Financial Lock done → Revenue = Billed Revenue (C), Cost = Posted Cost (G)
+//   not done           → Revenue = max(Provisional Revenue A, Unbilled Revenue D),
+//                         Cost    = max(Provisional Cost E,    Unposted Cost H)
+//   GP = Revenue − Cost; GP% = GP ÷ Revenue × 100 (no GP% when Revenue ≤ 0).
+let caGpMode = 'loss';   // 'loss' = Jobs with Losses, 'low' = Jobs with Profit 0% to 5% (set by the sidebar)
+function caGpOf(r) {
+  const n = v => { const x = typeof v === 'number' ? v : parseFloat(String(v ?? '').replace(/,/g, '')); return isNaN(x) ? 0 : x; };
+  const flDone = String(r.financialLockDate || r.financialLock || '').trim() !== '';
+  const income  = flDone ? n(r.billedRevenueC) : Math.max(n(r.provisionalRevenueA), n(r['unbilledRevenueD=aC']));
+  const expense = flDone ? n(r.postedCostG)    : Math.max(n(r.provisionalCostE),    n(r['unpostedCostH=EG']));
+  const profit  = income - expense;
+  r.gpIncome  = Math.round(income * 100) / 100;
+  r.gpExpense = Math.round(expense * 100) / 100;
+  r.gpProfit  = Math.round(profit * 100) / 100;
+  r.gpPct     = income > 0 ? profit / income * 100 : null;
+  r.gpBasis   = flDone ? 'Billed − Posted (FL done)' : 'Provisional / Unbilled (FL not done)';
+  return { income, expense, profit, pct: r.gpPct };
+}
+
+function renderLowProfit() {
+  const pageId = 'low-profit';
+  const { cols, label, view } = getColumns(pageId);
+  const _kpiRow = document.querySelector('#page-low-profit .kpi-row');
+  if (_kpiRow) _kpiRow.style.display = showScorecards(view) ? '' : 'none';
+  const filtered  = filterByDate(allSRR, pageId);
+  const filteredDD = applyAdditionalFilters(applyDropdownFilters(filtered, pageId), pageId);
+  populateFilters(pageId, filtered);
+
+  // GP% per job (caGpOf); jobs with no revenue have no GP% and are left out of the totals
+  const gpJobs     = filteredDD.filter(r => caGpOf(r).pct !== null);
+  const lossDD     = gpJobs.filter(r => r.gpPct < 0);
+  const lowDD      = gpJobs.filter(r => r.gpPct >= 0 && r.gpPct < 5);
+  const isLoss     = caGpMode !== 'low';
+  const flaggedDD  = isLoss ? lossDD : lowDD;
+  const flagLabel  = isLoss ? 'Jobs with Losses' : 'Jobs with Profit 0% to 5%';
+
+  const totalJobs    = gpJobs.length;
+  const flaggedCount = flaggedDD.length;
+  const pct = totalJobs > 0 ? ((flaggedCount / totalJobs) * 100).toFixed(1) : '0.0';
+
+  const kT = document.getElementById('kv-lp-total');
+  if (kT) { kT.textContent = totalJobs.toLocaleString(); kT.style.cursor='pointer'; kT.onclick=()=>openDrill(gpJobs,'Total Jobs',label,DV_COLS_LOW_PROFIT); }
+  const kL = document.getElementById('kl-lp-flagged'); if (kL) kL.textContent = flagLabel;
+  const kS = document.getElementById('ks-lp-flagged'); if (kS) kS.textContent = isLoss ? 'GP% below 0%' : 'GP% from 0% to under 5%';
+  const kF = document.getElementById('kv-lp-flagged');
+  if (kF) { kF.textContent = flaggedCount.toLocaleString(); kF.style.cursor='pointer'; kF.onclick=()=>openDrill(flaggedDD,flagLabel,label,DV_COLS_LOW_PROFIT); }
+  const kP = document.getElementById('kv-lp-pct');
+  if (kP) { kP.textContent = pct+'%'; kP.style.cursor='pointer'; kP.onclick=()=>openDrill(flaggedDD,flagLabel,label,DV_COLS_LOW_PROFIT); }
+  const kPer = document.getElementById('kv-lp-period');   if (kPer) kPer.textContent = label;
+  const kSub = document.getElementById('kv-lp-pct-sub');  if (kSub) kSub.textContent = flaggedCount+' of '+totalJobs+' jobs';
+  const st   = document.getElementById('st-low-profit');  if (st) st.textContent = 'Branch › Job Owner — ' + flagLabel;
+  const sc   = document.getElementById('sc-low-profit');
+  if (sc) sc.textContent = totalJobs.toLocaleString()+' total · '+flaggedCount.toLocaleString()+(isLoss ? ' below 0%' : ' from 0% to 5%');
+  setBadge('gp-loss', lossDD.length);
+  setBadge('gp-low',  lowDD.length);
+
+  // Build flaggedMap only
+  const flaggedMap = {};
+  flaggedDD.forEach(r => {
+    const br=r.jobBranch||r.branch|| r.location || '(No Branch)', ow=r.operator||r.jobOwner||'(Unknown)', ck=getColKey(r,view)||'other';
+    if (!flaggedMap[br]) flaggedMap[br]={};
+    if (!flaggedMap[br][ow]) flaggedMap[br][ow]={};
+    flaggedMap[br][ow][ck]=(flaggedMap[br][ow][ck]||0)+1;
+  });
+
+  const gtFl={}; cols.forEach(c=>{gtFl[c.key]=0;}); let gtFlGrand=0;
+  const colKeyFn = r => getColKey(r,view)||'other';
+  const cRFl={};
+  flaggedDD.forEach(r=>{ const ck=colKeyFn(r); if(gtFl[ck]!==undefined)gtFl[ck]++; gtFlGrand++; if(!cRFl[ck])cRFl[ck]=[]; cRFl[ck].push(r); });
+
+  const isSingle = cols.length===1 && cols[0].single;
+  const tbl=document.getElementById('tbl-low-profit'); if(tbl)tbl.classList.toggle('single-col',isSingle);
+  const thead=document.getElementById('thead-low-profit');
+  if(thead) thead.innerHTML='<th style="min-width:260px">Branch / Job Owner</th>'+(isSingle?'':`<th class="col-grand">Grand Total</th>`)+cols.map(c=>`<th style="min-width:${isSingle?'300':'100'}px;text-align:right">${c.label}</th>`).join('');
+
+  const gtFlagId=dvReg(flaggedDD);
+  const gFTd=isSingle?'':`<td class="col-grand" style="cursor:pointer" onclick="dvOpen('${gtFlagId}','Grand Total — ${flagLabel}','${label}','DV_COLS_LOW_PROFIT')">${gtFlGrand>0?gtFlGrand.toLocaleString():'<span class="dash">—</span>'}</td>`;
+
+  let h=`<tr class="gt-block"><td style="padding-left:10px"><i class="rc open" id="rc-gt-lp" onclick="toggleRows('gt-lp',event)">▼</i> <strong>GRAND TOTAL</strong></td>${gFTd}${colCells(gtFl,flaggedDD,cols,colKeyFn,'Grand Total — '+flagLabel,label,'DV_COLS_LOW_PROFIT')}</tr>
+  <tr class="gt-sep"><td colspan="${cols.length+(isSingle?1:2)}"></td></tr>`;
+
+  Object.keys(flaggedMap).sort().forEach((br,bi)=>{
+    const bKey='lp'+bi, owMap=flaggedMap[br]||{};
+    const brFlagRecs=flaggedDD.filter(r=>(r.jobBranch||r.branch|| r.location || '(No Branch)')===br);
+    const brFlId=dvReg(brFlagRecs), safeBr=br.replace(/'/g,"\\'");
+    const brFl={}; cols.forEach(c=>{brFl[c.key]=0;}); let bFG=0;
+    Object.values(owMap).forEach(oc=>{cols.forEach(c=>{brFl[c.key]+=(oc[c.key]||0);}); bFG+=Object.values(oc).reduce((a,b)=>a+b,0);});
+    const av=`<span class="av" style="background:${avColor(br)}">${avInitials(br)}</span>`;
+    const bF=isSingle?'':`<td class="col-grand" style="cursor:pointer" onclick="dvOpen('${brFlId}','${safeBr} — ${flagLabel}','${label}','DV_COLS_LOW_PROFIT')">${bFG>0?bFG.toLocaleString():'<span class="dash">—</span>'}</td>`;
+    h+=`<tr class="br-row"><td>${av}<i class="rc" id="rc-${bKey}" onclick="toggleRows('${bKey}',event)">▶</i> ${br}</td>${bF}${colCells(brFl,brFlagRecs,cols,colKeyFn,safeBr+' — '+flagLabel,label,'DV_COLS_LOW_PROFIT')}</tr>`;
+    Object.keys(owMap).sort().forEach((ow,oi)=>{
+      const owKey=bKey+'o'+oi, owC=owMap[ow]||{};
+      const owFRecs=brFlagRecs.filter(r=>(r.operator||r.jobOwner||'(Unknown)')===ow);
+      const owFlId=dvReg(owFRecs), safeOw=ow.replace(/'/g,"\\'");
+      let oFG=0; cols.forEach(c=>{oFG+=(owC[c.key]||0);});
+      const oav=`<span class="av" style="background:${avColor(ow)}">${avInitials(ow)}</span>`;
+      const jF=isSingle?'':`<td class="col-grand" style="cursor:pointer" onclick="dvOpen('${owFlId}','${safeOw} — ${flagLabel}','${label}','DV_COLS_LOW_PROFIT')">${oFG>0?oFG.toLocaleString():'<span class="dash">—</span>'}</td>`;
+      h+=`<tr class="jo-row r-br-${bKey} r-hidden" data-grp="${bKey}"><td>${oav}${ow} <span style="font-size:10px;color:var(--text3);margin-left:4px">(Job Owner)</span></td>${jF}${colCells(owC,owFRecs,cols,colKeyFn,safeOw+' — '+flagLabel,label,'DV_COLS_LOW_PROFIT')}</tr>`;
+    });
+  });
+
+  if(!Object.keys(flaggedMap).length) h = emptyStateRow('clear', 'All clear!', 'No '+flagLabel.toLowerCase()+' for this period.');
+  const tbody=document.getElementById('tbody-low-profit'); if(tbody)tbody.innerHTML=h;
 }
 
 function setBadge(pageId, count) {
@@ -5263,6 +5490,7 @@ function dvOpen(id, title, sub, colSetName) {
   const colSetMap = {
     'DV_COLS_TOTAL_JOBS': DV_COLS_TOTAL_JOBS,
     'DV_COLS_OPEN_JOBS':  DV_COLS_OPEN_JOBS,
+    'DV_COLS_LOW_PROFIT': DV_COLS_LOW_PROFIT,
     'DV_COLS_WIP_REVENUE': DV_COLS_WIP_REVENUE,
     'DV_COLS_WIP_COST':   DV_COLS_WIP_COST,
   };
@@ -5385,6 +5613,31 @@ const DV_COLS_OPEN_JOBS = [
   { key:'shipper',           label:'Shipper'                             },
 ];
 
+
+// Job Profitability drill-down: the GP figures first, then the A / C / D / E / G / H they come from
+const DV_COLS_LOW_PROFIT = [
+  { key:'shipmentId',            label:'Shipment No'                        },
+  { key:'gpPct',                 label:'GP %',            pct:true          },
+  { key:'gpIncome',              label:'Revenue',         num:true          },
+  { key:'gpExpense',             label:'Cost',            num:true          },
+  { key:'gpProfit',              label:'GP',              num:true          },
+  { key:'gpBasis',               label:'Basis'                              },
+  { key:'provisionalRevenueA',   label:'Provisional Revenue (A)', num:true  },
+  { key:'billedRevenueC',        label:'Billed Revenue (C)',      num:true  },
+  { key:'unbilledRevenueD=aC',   label:'Unbilled Revenue (D)',    num:true  },
+  { key:'provisionalCostE',      label:'Provisional Cost (E)',    num:true  },
+  { key:'postedCostG',           label:'Posted Cost (G)',         num:true  },
+  { key:'unpostedCostH=EG',      label:'Unposted Cost (H)',       num:true  },
+  { key:'financialLock',         label:'Financial Lock'                     },
+  { key:'lob',                   label:'LOB'                                },
+  { key:'etdEtaNew',             label:'ETD/ETA New',     date:true         },
+  { key:'location',              label:'Location'                           },
+  { key:'jobOwner',              label:'Job Owner'                          },
+  { key:'customer',              label:'Customer'                           },
+  { key:'jobDate',               label:'Job Date',        date:true         },
+  { key:'masterNo',              label:'Master No.'                         },
+  { key:'houseNo',               label:'House No.'                          },
+];
 
 // WIP cols reordered for Revenue Not Billed
 // DV_COLS_WIP_REVENUE / DV_COLS_WIP_COST now defined further up, alongside the new renderUnbilledRev()/renderUnpostedCost()
@@ -6133,7 +6386,7 @@ async function loadData() {
     setTimeout(markDataUpdated, 500);
     setTimeout(convertAllSelects, 600);
 
-    const ALL_REPORT_PAGES = ['job-unlinked','ol-delay','open-jobs','total-jobs','unbilled-rev','unposted-cost','inv-delay','ams','hbl-not-released','mbl-not-released','pre-alert-delay','si-not-submitted','vendor-payment-delay','sob-blank','mbl-type-blank','hbl-type-blank','mbl-col-hbl-pre','mbl-col-hbl-col','mbl-pre-hbl-pre','mbl-pre-hbl-col','perf-ol','perf-hbl','perf-mbl','perf-prealert','perf-inv','perf-si','perf-vendor-payment','summary'];
+    const ALL_REPORT_PAGES = ['job-unlinked','ol-delay','open-jobs','low-profit','total-jobs','unbilled-rev','unposted-cost','inv-delay','ams','hbl-not-released','mbl-not-released','pre-alert-delay','si-not-submitted','vendor-payment-delay','sob-blank','mbl-type-blank','hbl-type-blank','mbl-col-hbl-pre','mbl-col-hbl-col','mbl-pre-hbl-pre','mbl-pre-hbl-col','perf-ol','perf-hbl','perf-mbl','perf-prealert','perf-inv','perf-si','perf-vendor-payment','summary'];
 
     // Init filter dropdowns for all pages (cheap — just populates date pickers/selects)
     ALL_REPORT_PAGES.forEach(pageId => { initFilters(pageId); });
