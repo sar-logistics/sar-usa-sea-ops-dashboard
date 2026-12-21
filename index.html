@@ -4526,23 +4526,23 @@ function renderOpenJobs() {
 }
 
 // ── RENDER: Job Profitability (Jobs with Losses / Jobs with Profit 0% to 5%) ──
-// Same rules as the Internal Audit dashboard's SAR USA Job Profitability:
+// GP rules (agreed 21 Dec 2026):
 //   Financial Lock done → Revenue = Billed Revenue (C), Cost = Posted Cost (G)
-//   not done           → Revenue = max(Provisional Revenue A, Unbilled Revenue D),
-//                         Cost    = max(Provisional Cost E,    Unposted Cost H)
+//   not done           → Revenue = max(Provisional Revenue A, Billed Revenue C),
+//                         Cost    = max(Provisional Cost E,    Posted Cost G)
 //   GP = Revenue − Cost; GP% = GP ÷ Revenue × 100 (no GP% when Revenue ≤ 0).
 let caGpMode = 'loss';   // 'loss' = Jobs with Losses, 'low' = Jobs with Profit 0% to 5% (set by the sidebar)
 function caGpOf(r) {
   const n = v => { const x = typeof v === 'number' ? v : parseFloat(String(v ?? '').replace(/,/g, '')); return isNaN(x) ? 0 : x; };
   const flDone = String(r.financialLockDate || r.financialLock || '').trim() !== '';
-  const income  = flDone ? n(r.billedRevenueC) : Math.max(n(r.provisionalRevenueA), n(r['unbilledRevenueD=aC']));
-  const expense = flDone ? n(r.postedCostG)    : Math.max(n(r.provisionalCostE),    n(r['unpostedCostH=EG']));
+  const income  = flDone ? n(r.billedRevenueC) : Math.max(n(r.provisionalRevenueA), n(r.billedRevenueC));
+  const expense = flDone ? n(r.postedCostG)    : Math.max(n(r.provisionalCostE),    n(r.postedCostG));
   const profit  = income - expense;
   r.gpIncome  = Math.round(income * 100) / 100;
   r.gpExpense = Math.round(expense * 100) / 100;
   r.gpProfit  = Math.round(profit * 100) / 100;
   r.gpPct     = income > 0 ? profit / income * 100 : null;
-  r.gpBasis   = flDone ? 'Billed − Posted (FL done)' : 'Provisional / Unbilled (FL not done)';
+  r.gpBasis   = flDone ? 'Billed − Posted (FL done)' : 'max(Provisional, Billed) − max(Provisional, Posted) (FL not done)';
   return { income, expense, profit, pct: r.gpPct };
 }
 
