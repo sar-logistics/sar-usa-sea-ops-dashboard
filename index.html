@@ -939,6 +939,10 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
 .cs-trigger{display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;width:100%;transition:transform .1s}
 .cs-trigger,.cs-trigger *{white-space:nowrap}
 #tb-filter-row .cs-wrap:has(select[id^="view-"]){min-width:150px;flex:0 0 150px}
+/* Filters and every LOB button on one line from 1240px up, sidebar open or closed; if they ever don't fit, the LOB buttons move to a second line */
+@media(min-width:1240px) and (max-width:1799px){.topbar{height:auto;min-height:var(--topbar)}#tb-filter-row .filter-bar{gap:5px;flex-wrap:wrap;row-gap:6px;padding:8px 0}#tb-filter-row .filter-label{display:none}#tb-filter-row .cs-wrap:has(select[id^="view-"]){min-width:0;flex:0 0 122px}#tb-filter-row .filter-select{min-width:0;padding-left:11px;padding-right:20px}#tb-filter-row .mp-trigger,#tb-filter-row .filter-date,#tb-filter-row .ms-trigger,#tb-filter-row .filter-btn{padding-left:9px;padding-right:9px}#tb-filter-row .lob-btns{gap:4px;flex-wrap:wrap;flex-shrink:1;min-width:0}#tb-filter-row .lob-btn{padding:6px 9px;font-size:11.5px}}
+@media(min-width:1240px) and (max-width:1519px){#tb-filter-row .filter-bar{gap:4px}#tb-filter-row .cs-wrap:has(select[id^="view-"]){flex-basis:104px}#tb-filter-row .filter-select,#tb-filter-row .mp-trigger,#tb-filter-row .filter-date,#tb-filter-row .ms-trigger,#tb-filter-row .filter-btn{font-size:11px!important;padding-left:7px;padding-right:7px;gap:4px}#tb-filter-row .lob-btns{gap:3px}#tb-filter-row .lob-btn{padding:6px 7px;font-size:11px}}
+@media(min-width:1240px) and (max-width:1439px){#tb-filter-row .cs-wrap:has(select[id^="view-"]){flex-basis:92px}#tb-filter-row .mp-trigger i{display:none}#tb-filter-row .lob-btn{padding:6px 5px;font-size:10.5px}}
 .cs-trigger:active{transform:scale(.98)}
 .cs-trigger .cs-arrow{font-size:11px;color:rgba(255,255,255,.4);flex-shrink:0;transition:transform .15s}
 .cs-trigger.open .cs-arrow{transform:rotate(180deg)}
