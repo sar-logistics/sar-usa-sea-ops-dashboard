@@ -760,12 +760,17 @@ body.dashboard-blurred .content::after{background:rgba(15,23,42,0)}
 .gd-body img{display:block;width:100%;height:auto;aspect-ratio:16/10;border:1px solid #dde5ee;border-radius:10px;background:#eef2f7}
 .gd-body button:focus-visible,.gd-nav button:focus-visible,.gd-x:focus-visible{outline:2px solid #2a78d6;outline-offset:2px}
 @media(max-width:760px){#guide{padding:8px}.gd-nav{display:none}.gd-body{padding:16px}}
-/* What's new video, under the Checkpoint Log */
+/* Training video, under the Checkpoint Log */
 .wn-card{display:flex;align-items:center;gap:20px;margin-top:16px;padding:14px;background:#fff;border:1px solid var(--border,#dde5ee);border-radius:14px;box-shadow:0 1px 4px rgba(15,23,42,.06)}
 .wn-card video{width:340px;max-width:100%;aspect-ratio:16/9;flex-shrink:0;border-radius:10px;background:#1f3566;display:block}
 .wn-title{font-size:14px;font-weight:700;color:var(--navy-900);margin-bottom:6px}
 .wn-card ul{margin:0;padding-left:18px;font-size:12.5px;line-height:1.7;color:var(--text2)}
 #wn-slot .wn-card{margin:0!important}
+.wn-ch{display:flex;flex-direction:column;gap:1px;margin-top:4px}
+.wn-ch button{display:flex;gap:8px;width:100%;padding:2px 6px;border:0;border-radius:6px;background:none;text-align:left;font:inherit;font-size:12px;line-height:1.5;color:var(--text2);cursor:pointer}
+.wn-ch button span{flex-shrink:0;width:30px;font-variant-numeric:tabular-nums;color:#2a5db0}
+.wn-ch button:hover{background:#eef3fa}.wn-ch button.on{background:#e3ecf8;color:var(--navy-900);font-weight:600}
+.wn-ch button:focus-visible{outline:2px solid #2a78d6;outline-offset:1px}
 .wn-card{flex-wrap:wrap}.wn-card video{flex:1 1 270px;width:auto;min-width:0;max-width:min(340px,100%)}.wn-card>div{flex:1 1 200px;min-width:0}
 @media(max-width:900px){.wn-card{flex-direction:column;align-items:flex-start}}
 .page.active{display:block;animation:pageFadeIn .35s cubic-bezier(.4,0,.2,1) both}
@@ -1717,17 +1722,22 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
         </div>
         <!-- Charts container -->
         <div id="summary-charts" style="overflow-y:auto"></div>
-        <!-- What's new: short video of the dashboard changes (sample data). It stops when its page is left, so the sound does not go on -->
+        <!-- Training video (sample data). The files keep the older name whats-new.*. It stops when its page is left, so the sound does not go on -->
         <div class="wn-card">
-          <video controls playsinline ontimeupdate="this.getClientRects().length || this.pause()" preload="none" poster="/whats-new.jpg" aria-label="What's new in this dashboard"><source src="/whats-new.mp4" type="video/mp4"></video>
+          <video controls playsinline ontimeupdate="trainTick(this)" preload="none" poster="/whats-new.jpg" aria-label="Training video: how to use this dashboard"><source src="/whats-new.mp4" type="video/mp4"></video>
           <div>
-            <div class="wn-title">What's new in this dashboard</div>
-            <ul>
-              <li>LOB buttons at the top: pick one, several or none</li>
-              <li>Bell and Message Center for new pendencies</li>
-              <li>Comments on every shipment, with history</li>
-              <li>Clearer names: Unbilled Revenue and Unposted Cost</li>
-            </ul>
+            <div class="wn-title">Training video (3:54)</div>
+            <div class="wn-ch" role="group" aria-label="Parts of the training video">
+              <button type="button" data-t="0.0" onclick="trainGo(0.0)"><span>0:00</span>Start</button>
+              <button type="button" data-t="6.76" onclick="trainGo(6.76)"><span>0:06</span>Summary</button>
+              <button type="button" data-t="33.24" onclick="trainGo(33.24)"><span>0:33</span>Period, filters and LOB</button>
+              <button type="button" data-t="62.8" onclick="trainGo(62.8)"><span>1:02</span>Reports</button>
+              <button type="button" data-t="123.92" onclick="trainGo(123.92)"><span>2:03</span>Job list</button>
+              <button type="button" data-t="144.68" onclick="trainGo(144.68)"><span>2:24</span>Comments</button>
+              <button type="button" data-t="167.56" onclick="trainGo(167.56)"><span>2:47</span>Bell and Message Center</button>
+              <button type="button" data-t="191.6" onclick="trainGo(191.6)"><span>3:11</span>Refresh, menu and help</button>
+              <button type="button" data-t="211.2" onclick="trainGo(211.2)"><span>3:31</span>Your daily routine</button>
+            </div>
           </div>
         </div>
       </div>
@@ -7898,7 +7908,18 @@ function collapseAllPerf(pageId) {
 
 
 
-// Redraws Summary. The What's new card is lifted out first and put back under the Checkpoint Log, so its video plays on
+// Training video: a chapter button starts the video at that part
+function trainGo(t) {
+  const v = document.querySelector('.wn-card video'), go = () => { v.currentTime = t; };
+  if (v.readyState) go(); else v.addEventListener('loadedmetadata', go, { once: true });
+  v.play().catch(() => {});
+}
+function trainTick(v) {
+  if (!v.getClientRects().length) v.pause();   // its page was left: stop the sound
+  const b = [...document.querySelectorAll('.wn-ch button')], n = b.filter(x => +x.dataset.t <= v.currentTime + 0.05).length - 1;
+  b.forEach((x, i) => x.classList.toggle('on', i === n));
+}
+// Redraws Summary. The training video card is lifted out first and put back under the Checkpoint Log, so its video plays on
 function setSummary(box, html) {
   const card = document.querySelector('#page-summary .wn-card'), v = card && card.querySelector('video'), playing = v && !v.paused;
   const put = (to, before) => to.moveBefore ? to.moveBefore(card, before) : to.insertBefore(card, before);
@@ -8077,7 +8098,7 @@ function renderSummary() {
           }).join('');
         })()}
       </div>
-      <!-- What's new card goes here -->
+      <!-- the training video card goes here -->
       <div id="wn-slot"></div>
     </div>
   </div>`;
@@ -9493,7 +9514,7 @@ function renderOrgChart() {
         <button type="button">Refresh and your menu</button>
       </nav>
       <div class="gd-body" tabindex="-1"><p>The pictures use sample data. Click a picture to see it in full size.</p>
-        <section><h3>1. Start with Summary</h3><p>Summary opens first. It shows how many jobs need action. A <b>flagged</b> job is one that a report says still needs work.</p><ul><li><b>Total Flagged</b>: flagged jobs across all the reports listed.</li><li><b>Avg Health</b>: the average share of jobs with no flag. Higher is better.</li><li><b>Red Zones</b>: reports where half or more of the jobs are flagged.</li><li><b>Checkpoint Log</b>: one row per report. Click a row to see its months on the left, red for flagged and green for clear.</li><li>The <b>Highest</b> button changes the order of the rows.</li><li>The <b>What's new</b> video under the log shows the latest changes.</li></ul>
+        <section><h3>1. Start with Summary</h3><p>Summary opens first. It shows how many jobs need action. A <b>flagged</b> job is one that a report says still needs work.</p><ul><li><b>Total Flagged</b>: flagged jobs across all the reports listed.</li><li><b>Avg Health</b>: the average share of jobs with no flag. Higher is better.</li><li><b>Red Zones</b>: reports where half or more of the jobs are flagged.</li><li><b>Checkpoint Log</b>: one row per report. Click a row to see its months on the left, red for flagged and green for clear.</li><li>The <b>Highest</b> button changes the order of the rows.</li><li>The <b>training video</b> under the log walks you through the whole dashboard. Click a part to jump to it.</li></ul>
           <a href="/guide-summary.jpg" target="_blank" rel="noopener" title="Open the picture in full size"><img src="/guide-summary.jpg" loading="lazy" alt="Summary page"></a></section>
         <section><h3>2. Choose the period and LOB</h3><p>The bar at the top decides which jobs are counted.</p><ol><li>Pick a view: Monthly, Fortnightly, Weekly, Quarterly, Yearly or Custom Range.</li><li>Pick the first and last month. With Custom Range you pick exact dates.</li><li>Click <b>Filters</b> to narrow the figures by Branch or Job Owner.</li><li>Click the <b>LOB buttons</b> (Sea Export, Air Export and so on) to switch each one on or off. Dark means on. You can keep one or several on.</li></ol><p>All your LOBs are on when you open the dashboard. If you switch all of them off, the page asks you to pick one. You only see the LOBs you have access to.</p>
           <a href="/guide-filters.jpg" target="_blank" rel="noopener" title="Open the picture in full size"><img src="/guide-filters.jpg" loading="lazy" alt="Filters and LOB buttons at the top"></a></section>
