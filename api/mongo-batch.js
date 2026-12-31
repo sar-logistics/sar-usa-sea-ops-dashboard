@@ -1,8 +1,8 @@
 import { MongoClient } from 'mongodb';
+import { DB, requireAccess } from './_auth.js';
 
 const uri    = process.env.MONGO_URI;
 const SECRET = process.env.BATCH_SECRET;
-const DB     = 'sar-usa-ops';
 const TTL_MS = 6 * 60 * 60 * 1000; // 6 hrs
 
 let mongoClient;
@@ -159,9 +159,12 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'GET') {
+    res.setHeader('Cache-Control', 'no-store');
     try {
       const now = new Date();
       const c  = await getClient();
+      // Only a signed-in dashboard user or the data sync script
+      if (!await requireAccess(c, req, res, { allowScript: true })) return;
       const db = c.db(DB);
       // Rebuild when asked (the page's Refresh button), when the copy is old, or when the data
       // changed after this copy was built (a sync push or a user edit, on any copy of this function)

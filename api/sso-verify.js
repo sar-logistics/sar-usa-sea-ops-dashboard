@@ -7,7 +7,7 @@ import crypto from 'crypto';
 import { MongoClient } from 'mongodb';
 
 const uri = process.env.MONGO_URI;
-const DB = 'sar-usa-ops';
+import { DB, startSession } from './_auth.js';
 const HUB_ISSUER = 'sar-systems-hub';
 const DEFAULT_HUB_ORIGIN = 'https://systems.sarlogisolutions.com';
 // Fallback only: the slug the Hub actually launched (staging or production entry)
@@ -113,13 +113,14 @@ export default async function handler(req, res) {
   const slug = /^[a-z0-9][a-z0-9_-]{0,79}$/i.test(tokenSlug) ? tokenSlug : DEFAULT_DASHBOARD_SLUG;
 
   try {
-    const db = (await getClient()).db(DB);
+    const c = await getClient(), db = c.db(DB);
     const user = await db.collection('users').findOne({ email, active: true });
     if (!user) {
       return res.status(403).send('Access denied. Your account is not registered in this dashboard. Contact your administrator.');
     }
 
     const profile = { ...user, email, name: user.name || payload.name || email, picture: payload.picture || '' };
+    await startSession(c, res, email);   // the API needs it for every data call
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'no-store');
     return res.status(200).send(renderHandoffPage(profile, body.widget_token, slug, sanitizeHubOrigin(body.hub_origin)));
