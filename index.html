@@ -132,12 +132,20 @@ body{font-family:var(--font);background:var(--bg);color:var(--text1);font-size:1
 .empty-state td{padding:38px 12px!important;text-align:center;background:#fff!important}
 .empty-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;animation:pageFadeIn .5s ease both}
 .empty-wrap svg{width:150px;height:auto}
+/* the message stays in the middle of the visible part of a wide table */
+.tbl-wrap:has(.empty-state){container-type:inline-size}
+.tbl-wrap .empty-wrap{position:sticky;left:12px;width:calc(100cqw - 24px)}
 .empty-title{font-size:14px;font-weight:700;color:var(--text1)}
 .empty-sub{font-size:12px;color:var(--text3)}
-.es-ship{animation:esBob 3s ease-in-out infinite;transform-origin:center}
-.es-wave{animation:esWave 4s linear infinite}
+.empty-wrap svg.es-sky{width:180px;border-radius:12px;background:linear-gradient(#BFDBFE,#EAF3FF)}
+.es-plane{animation:esBob 3s ease-in-out infinite;transform-origin:center}
+.es-cloud{animation:esCloud 14s linear infinite}
+.es-cloud.fast{animation-duration:7s}
+.es-trail path{stroke-dasharray:7 5;animation:esTrail .7s linear infinite}
+@media (prefers-reduced-motion:reduce){.es-plane,.es-cloud,.es-trail path{animation:none}}
 @keyframes esBob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(2px) rotate(1deg)}}
-@keyframes esWave{from{transform:translateX(0)}to{transform:translateX(-40px)}}
+@keyframes esCloud{to{transform:translateX(-160px)}}
+@keyframes esTrail{to{stroke-dashoffset:-12}}
 .es-check circle{stroke-dasharray:190;stroke-dashoffset:190;animation:tkDraw .7s .1s ease-out forwards}
 .es-check path{stroke-dasharray:50;stroke-dashoffset:50;animation:tkDraw .45s .7s ease-out forwards}
 .es-burst i{position:absolute;width:6px;height:6px;border-radius:50%;animation:dvSpark .9s .9s cubic-bezier(.2,.8,.3,1) both}
@@ -198,6 +206,11 @@ tr.jo-row td.heat:hover,tr.br-row td.heat:hover{box-shadow:inset 0 0 0 2px rgba(
 .rpl{position:absolute;border-radius:50%;pointer-events:none;background:rgba(37,99,235,.28);transform:scale(0);animation:rpl .55s ease-out forwards}
 @keyframes rpl{to{transform:scale(2.6);opacity:0}}
 /* ── Toast ── */
+#viewAsBanner{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:2500;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);box-sizing:border-box;background:#5b21b6;color:#fff;border-radius:999px;padding:7px 8px 7px 16px;font-size:12.5px;box-shadow:0 6px 24px rgba(76,29,149,.35);white-space:nowrap}
+#viewAsBanner i{font-size:15px}
+#viewAsBanner span{overflow:hidden;text-overflow:ellipsis}
+#viewAsBanner button{border:none;background:#fff;color:#5b21b6;font-family:inherit;font-weight:600;font-size:12px;border-radius:999px;padding:5px 12px;cursor:pointer;flex-shrink:0}
+body.view-as #uiToast{bottom:72px}
 #uiToast{position:fixed;left:50%;bottom:28px;z-index:9998;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 12px;border-radius:999px;background:#0F1F2E;color:#fff;font-size:12.5px;font-weight:600;box-shadow:0 12px 30px rgba(15,31,46,.35);transform:translate(-50%,40px) scale(.9);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .3s}
 #uiToast.show{transform:translate(-50%,0) scale(1);opacity:1}
 #uiToast svg{width:22px;height:22px;flex-shrink:0}
@@ -728,6 +741,15 @@ body.dashboard-blurred .content::after{background:rgba(15,23,42,0)}
 .filter-bar{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;width:100%}
 #tb-filter-row{gap:6px}
 #tb-filter-row *{box-sizing:border-box}
+/* room for the filters and the bell: names shorten before the menu button leaves the screen */
+#tb-filter-row,#tb-filter-row .filter-bar,#tb-filter-row .ms-wrap{min-width:0}
+#tb-filter-row{flex:1 1 auto!important}
+#tb-filter-row .ms-trigger{width:100%}
+#tb-filter-row .ms-trigger .ms-icon,#tb-filter-row .ms-trigger .ms-caret{flex-shrink:0}
+.tb-bell,.tb-refresh-btn,.tb-hamburger-menu{flex-shrink:0}
+.tb-refresh-btn{margin-right:8px}
+.tb-refresh-btn.spinning i{animation:spin .7s linear infinite}
+@media(max-width:1400px){#tb-filter-row .filter-bar>.filter-label:first-child{display:none}}
 #tb-filter-row .filter-bar{display:flex;align-items:center;gap:6px;margin-bottom:0}
 #tb-filter-row .filter-label{color:var(--text2);font-size:9.5px;letter-spacing:.08em;font-weight:600}
 #tb-filter-row .filter-btn i{font-size:13px!important}
@@ -747,6 +769,19 @@ body.dashboard-blurred .content::after{background:rgba(15,23,42,0)}
 .dv-btn i.spinning{animation:refreshSpin .6s cubic-bezier(.4,0,.2,1)}
 .dv-btn:hover{background:#E5EDF7}
 .dv-btn.active{background:var(--navy-900);color:#fff;font-weight:500}
+
+/* LOB buttons, in the top bar before Refresh: pick one or more LOBs for every report */
+.lob-btns{display:flex;gap:6px;flex-shrink:0}   /* after the page's other filters */
+.lob-btns:empty{display:none}
+#tb-filter-row:has(.lob-btns)+.tb-spacer{display:none}   /* the filters may use the whole bar */
+.lob-btn{font:600 12px var(--font);color:var(--navy-900);background:#fff;border:1px solid #B9C9DC;border-radius:20px;padding:7px 13px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+.lob-btn:hover{background:#E5EDF7}
+/* smaller screens: the labels go and everything tightens, so Refresh, the bell and the menu stay on screen */
+@media(max-width:1560px){#tb-filter-row .filter-label{display:none}#tb-filter-row .filter-select{min-width:132px;padding-left:12px;padding-right:24px}}
+@media(max-width:1400px){#tb-filter-row .lob-btns{gap:4px}#tb-filter-row .lob-btn{padding:7px 10px}#tb-filter-row .mp-trigger,#tb-filter-row .filter-date{padding-left:10px;padding-right:10px}#tb-filter-row .ms-trigger{padding-left:10px;padding-right:10px}}
+@media(max-width:1679px){.topbar{height:auto;min-height:var(--topbar)}#tb-filter-row{min-width:0;flex:1 1 auto!important}#tb-filter-row+.tb-spacer{display:none}#tb-filter-row .cs-wrap:has(select[id^="view-"]){flex:0 0 150px}#tb-filter-row .filter-bar{flex-wrap:wrap;row-gap:6px;padding:8px 0}#tb-filter-row .lob-btns{flex-wrap:wrap;flex-shrink:1;min-width:0}}   /* second line, so the LOB buttons are never cut off */
+.lob-btn:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.lob-btn.on{background:var(--navy-900);border-color:var(--navy-900);color:#fff}
 
 /* KPI */
 .kpi-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px;margin-top:4px}
@@ -903,7 +938,7 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
 .cs-wrap select{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
 .cs-trigger{display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;width:100%;transition:transform .1s}
 .cs-trigger,.cs-trigger *{white-space:nowrap}
-#tb-filter-row .cs-wrap:has(select[id^="view-"]){min-width:150px}
+#tb-filter-row .cs-wrap:has(select[id^="view-"]){min-width:150px;flex:0 0 150px}
 .cs-trigger:active{transform:scale(.98)}
 .cs-trigger .cs-arrow{font-size:11px;color:rgba(255,255,255,.4);flex-shrink:0;transition:transform .15s}
 .cs-trigger.open .cs-arrow{transform:rotate(180deg)}
@@ -1004,6 +1039,68 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
 .dv-th-filter-btn{display:inline-flex;align-items:center;justify-content:center;width:28px;padding:0 4px;color:#d1d5db;cursor:pointer;border-left:none;position:relative;transition:color .12s;flex-shrink:0}
 .dv-th-filter-btn:hover{color:#64748b}
 .dv-th-filter-btn.active{color:#3b82f6}
+/* Comment column */
+.dv-tbl td.dvc{min-width:230px;max-width:320px;white-space:normal;vertical-align:top}
+.dvc-view{display:flex;align-items:flex-start;gap:6px;width:100%;padding:3px 6px;margin:-3px -6px;border:1px solid transparent;border-radius:6px;background:none;font:inherit;color:#334155;text-align:left;cursor:text}
+.dvc-view:hover,.dvc-view:focus-visible{border-color:#cbd5e1;background:#fff;outline:none}
+.dvc-view .ti{color:#94a3b8;font-size:13px;line-height:1.4}
+.dvc-text{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4}
+.dvc-add{color:#94a3b8}
+.dvc-by{display:block;font-size:10.5px;color:#94a3b8;margin-top:2px}
+.dvc-by.err{color:#dc2626;font-weight:600}
+.dvc-edit textarea{width:100%;min-height:58px;box-sizing:border-box;border:1px solid #3b82f6;border-radius:6px;padding:6px 8px;font:inherit;color:#0f172a;background:#fff;resize:vertical;outline:none}
+.dvc-btns{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:10.5px;color:#94a3b8}
+.dvc-btns span{flex:1}
+.dvc-btns button{border:1px solid #e2e8f0;border-radius:6px;background:#fff;color:#475569;padding:3px 10px;font:inherit;font-size:11px;cursor:pointer}
+.dvc-btns .dvc-save{background:#1F3A6E;border-color:#1F3A6E;color:#fff}
+.dvc-hist{display:flex;align-items:center;gap:4px;margin-top:3px;padding:2px 6px 2px 0;border:none;background:none;font:inherit;font-size:10.5px;font-weight:600;color:#1D4E73;cursor:pointer}
+.dvc-hist:hover,.dvc-hist:focus-visible{text-decoration:underline}
+/* Comments section: list of shipments on the left, one shipment's comments on the right */
+.cm-page{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);gap:16px;height:calc(100vh - 92px);min-height:420px}
+.cm-card{display:flex;flex-direction:column;min-height:0;background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.cm-find{padding:14px;border-bottom:1px solid var(--border)}
+.cm-find label{display:block;font-size:15px;font-weight:700;color:var(--text1);margin-bottom:8px}
+.cm-find input{width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;font-size:13px;color:#0f172a;background:#fff}
+.cm-find input:focus,.cm-new textarea:focus{outline:2px solid #3b82f6;outline-offset:-1px;border-color:#3b82f6}
+.cm-list{flex:1;min-height:0;overflow-y:auto}
+.cm-sub{padding:9px 14px 7px;font-size:11.5px;font-weight:600;color:var(--text2);background:#F8FAFC;border-bottom:1px solid var(--border)}
+.cm-row{display:block;width:100%;padding:11px 14px;border:none;border-bottom:1px solid var(--border);background:none;font:inherit;text-align:left;cursor:pointer}
+.cm-row:hover{background:#F5F8FC}
+.cm-row:focus-visible{outline:2px solid #3b82f6;outline-offset:-2px}
+.cm-row[aria-current=true]{background:#E8F0FA}
+.cm-row b{font-size:13px;color:#1F3A6E}
+.cm-row .cm-when{float:right;font-size:11px;color:#64748b}
+.cm-row .cm-last{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;font-size:12.5px;line-height:1.45;color:#334155;overflow-wrap:anywhere}
+.cm-row .cm-who{display:block;margin-top:3px;font-size:11px;color:#64748b}
+.cm-gone{font-style:italic;color:#64748b}
+.cm-none{padding:36px 24px;text-align:center;font-size:13px;line-height:1.5;color:var(--text2)}
+.cm-thread{flex:1;min-height:0;display:flex;flex-direction:column}
+.cm-head{padding:14px 18px;border-bottom:1px solid var(--border)}
+.cm-head b{font-size:16px;color:var(--text1)}
+.cm-head span{display:block;margin-top:2px;font-size:12px;color:var(--text2)}
+.cm-new{padding:14px 18px;border-bottom:1px solid var(--border)}
+.cm-new textarea{width:100%;min-height:66px;box-sizing:border-box;padding:9px 12px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;font-size:13px;line-height:1.45;color:#0f172a;background:#fff;resize:vertical}
+.cm-new div{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:11.5px;color:#64748b}
+.cm-new div span{flex:1}
+.cm-new .err{color:#b91c1c;font-weight:600}
+.cm-new button{padding:8px 16px;border:none;border-radius:8px;background:#1F3A6E;color:#fff;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.cm-new button:disabled{opacity:.5;cursor:default}
+.cm-hist{flex:1;min-height:0;overflow-y:auto;padding:14px 18px}
+.cm-hist h4{margin:0 0 10px;font-size:12.5px;font-weight:700;color:var(--text1)}
+.cm-item{padding:0 0 14px 14px;margin-left:4px;border-left:2px solid #E2E8F0;position:relative}
+.cm-item:last-child{border-left-color:transparent}
+.cm-item::before{content:'';position:absolute;left:-6px;top:4px;width:10px;height:10px;border-radius:50%;background:#CBD5E1}
+.cm-item.now::before{background:#1F3A6E}
+.cm-item p{margin:3px 0 0;font-size:13px;line-height:1.5;color:#1e293b;white-space:pre-wrap;overflow-wrap:anywhere}
+.cm-item small{font-size:11.5px;color:#64748b}
+.cm-item small b{color:#334155}
+.cm-item small i{font-style:normal;font-weight:600;color:#1F3A6E}
+#cmOverlay{position:fixed;inset:0;z-index:1900;display:none;align-items:center;justify-content:center;background:rgba(15,31,46,.45)}
+#cmOverlay.open{display:flex}
+.cm-box{position:relative;display:flex;flex-direction:column;width:min(560px,calc(100vw - 32px));height:min(620px,calc(100vh - 64px));background:#fff;border-radius:16px;box-shadow:0 24px 48px -12px rgba(15,31,46,.45);overflow:hidden}
+.cm-x{position:absolute;right:12px;top:12px;width:32px;height:32px;border:none;border-radius:8px;background:none;font-size:18px;color:#475569;cursor:pointer}
+.cm-x:hover{background:#EEF4FB}
+@media(max-width:900px){.cm-page{grid-template-columns:1fr;height:auto}.cm-list{max-height:320px}}
 /* Column filter dropdown */
 .dv-col-dd{position:fixed;min-width:240px;max-width:300px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.18);z-index:9999;display:none;flex-direction:column;overflow:hidden}
 .dv-col-dd.open{display:flex}
@@ -1040,44 +1137,45 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
    Cost). Positions 1-5 apply to both; position 6 only to .freeze-6, so a
    .freeze-5 table never accidentally freezes whatever lands in that slot
    (e.g. Sales Person). Fixed per-column widths with cumulative left offsets:
-   140/100/110/160/140/130px -> left 0/140/240/350/510/650 */
+   140/100/110/160/140/130px -> left 0/140/240/350/510/650.
+   .freeze-5 skips column 2 (Comment): it scrolls away under the pinned ones */
 .dv-tbl.freeze-5 thead th:nth-child(1), .dv-tbl.freeze-4 thead th:nth-child(1), .dv-tbl.freeze-6 thead th:nth-child(1),
-.dv-tbl.freeze-5 thead th:nth-child(2), .dv-tbl.freeze-4 thead th:nth-child(2), .dv-tbl.freeze-6 thead th:nth-child(2),
-.dv-tbl.freeze-5 thead th:nth-child(3), .dv-tbl.freeze-4 thead th:nth-child(3), .dv-tbl.freeze-6 thead th:nth-child(3),
-.dv-tbl.freeze-5 thead th:nth-child(4), .dv-tbl.freeze-4 thead th:nth-child(4), .dv-tbl.freeze-6 thead th:nth-child(4),
-.dv-tbl.freeze-5 thead th:nth-child(5), .dv-tbl.freeze-6 thead th:nth-child(5),
+.dv-tbl.freeze-5 thead th:nth-child(3), .dv-tbl.freeze-4 thead th:nth-child(2), .dv-tbl.freeze-6 thead th:nth-child(2),
+.dv-tbl.freeze-5 thead th:nth-child(4), .dv-tbl.freeze-4 thead th:nth-child(3), .dv-tbl.freeze-6 thead th:nth-child(3),
+.dv-tbl.freeze-5 thead th:nth-child(5), .dv-tbl.freeze-4 thead th:nth-child(4), .dv-tbl.freeze-6 thead th:nth-child(4),
+.dv-tbl.freeze-5 thead th:nth-child(6), .dv-tbl.freeze-6 thead th:nth-child(5),
 .dv-tbl.freeze-6 thead th:nth-child(6),
 .dv-tbl.freeze-5 tbody td:nth-child(1), .dv-tbl.freeze-4 tbody td:nth-child(1), .dv-tbl.freeze-6 tbody td:nth-child(1),
-.dv-tbl.freeze-5 tbody td:nth-child(2), .dv-tbl.freeze-4 tbody td:nth-child(2), .dv-tbl.freeze-6 tbody td:nth-child(2),
-.dv-tbl.freeze-5 tbody td:nth-child(3), .dv-tbl.freeze-4 tbody td:nth-child(3), .dv-tbl.freeze-6 tbody td:nth-child(3),
-.dv-tbl.freeze-5 tbody td:nth-child(4), .dv-tbl.freeze-4 tbody td:nth-child(4), .dv-tbl.freeze-6 tbody td:nth-child(4),
-.dv-tbl.freeze-5 tbody td:nth-child(5), .dv-tbl.freeze-6 tbody td:nth-child(5),
+.dv-tbl.freeze-5 tbody td:nth-child(3), .dv-tbl.freeze-4 tbody td:nth-child(2), .dv-tbl.freeze-6 tbody td:nth-child(2),
+.dv-tbl.freeze-5 tbody td:nth-child(4), .dv-tbl.freeze-4 tbody td:nth-child(3), .dv-tbl.freeze-6 tbody td:nth-child(3),
+.dv-tbl.freeze-5 tbody td:nth-child(5), .dv-tbl.freeze-4 tbody td:nth-child(4), .dv-tbl.freeze-6 tbody td:nth-child(4),
+.dv-tbl.freeze-5 tbody td:nth-child(6), .dv-tbl.freeze-6 tbody td:nth-child(5),
 .dv-tbl.freeze-6 tbody td:nth-child(6),
 .dv-tbl.freeze-5 tfoot td:nth-child(1), .dv-tbl.freeze-4 tfoot td:nth-child(1), .dv-tbl.freeze-6 tfoot td:nth-child(1),
-.dv-tbl.freeze-5 tfoot td:nth-child(2), .dv-tbl.freeze-4 tfoot td:nth-child(2), .dv-tbl.freeze-6 tfoot td:nth-child(2),
-.dv-tbl.freeze-5 tfoot td:nth-child(3), .dv-tbl.freeze-4 tfoot td:nth-child(3), .dv-tbl.freeze-6 tfoot td:nth-child(3),
-.dv-tbl.freeze-5 tfoot td:nth-child(4), .dv-tbl.freeze-4 tfoot td:nth-child(4), .dv-tbl.freeze-6 tfoot td:nth-child(4),
-.dv-tbl.freeze-5 tfoot td:nth-child(5), .dv-tbl.freeze-6 tfoot td:nth-child(5),
+.dv-tbl.freeze-5 tfoot td:nth-child(3), .dv-tbl.freeze-4 tfoot td:nth-child(2), .dv-tbl.freeze-6 tfoot td:nth-child(2),
+.dv-tbl.freeze-5 tfoot td:nth-child(4), .dv-tbl.freeze-4 tfoot td:nth-child(3), .dv-tbl.freeze-6 tfoot td:nth-child(3),
+.dv-tbl.freeze-5 tfoot td:nth-child(5), .dv-tbl.freeze-4 tfoot td:nth-child(4), .dv-tbl.freeze-6 tfoot td:nth-child(4),
+.dv-tbl.freeze-5 tfoot td:nth-child(6), .dv-tbl.freeze-6 tfoot td:nth-child(5),
 .dv-tbl.freeze-6 tfoot td:nth-child(6){
   position:sticky;z-index:15;background:#f8fafc;border-right:1px solid #e2e8f0;
 }
 .dv-tbl.freeze-5 thead th:nth-child(1), .dv-tbl.freeze-4 thead th:nth-child(1), .dv-tbl.freeze-6 thead th:nth-child(1){ left:0;    z-index:26;min-width:140px }
-.dv-tbl.freeze-5 thead th:nth-child(2), .dv-tbl.freeze-4 thead th:nth-child(2), .dv-tbl.freeze-6 thead th:nth-child(2){ left:140px;z-index:25;min-width:100px }
-.dv-tbl.freeze-5 thead th:nth-child(3), .dv-tbl.freeze-4 thead th:nth-child(3), .dv-tbl.freeze-6 thead th:nth-child(3){ left:240px;z-index:24;min-width:110px }
-.dv-tbl.freeze-5 thead th:nth-child(4), .dv-tbl.freeze-4 thead th:nth-child(4), .dv-tbl.freeze-6 thead th:nth-child(4){ left:350px;z-index:23;min-width:160px }
-.dv-tbl.freeze-5 thead th:nth-child(5), .dv-tbl.freeze-6 thead th:nth-child(5){ left:510px;z-index:22;min-width:140px }
+.dv-tbl.freeze-5 thead th:nth-child(3), .dv-tbl.freeze-4 thead th:nth-child(2), .dv-tbl.freeze-6 thead th:nth-child(2){ left:140px;z-index:25;min-width:100px }
+.dv-tbl.freeze-5 thead th:nth-child(4), .dv-tbl.freeze-4 thead th:nth-child(3), .dv-tbl.freeze-6 thead th:nth-child(3){ left:240px;z-index:24;min-width:110px }
+.dv-tbl.freeze-5 thead th:nth-child(5), .dv-tbl.freeze-4 thead th:nth-child(4), .dv-tbl.freeze-6 thead th:nth-child(4){ left:350px;z-index:23;min-width:160px }
+.dv-tbl.freeze-5 thead th:nth-child(6), .dv-tbl.freeze-6 thead th:nth-child(5){ left:510px;z-index:22;min-width:140px }
 .dv-tbl.freeze-6 thead th:nth-child(6){ left:650px;z-index:21;min-width:130px }
 .dv-tbl.freeze-5 tbody td:nth-child(1), .dv-tbl.freeze-4 tbody td:nth-child(1), .dv-tbl.freeze-6 tbody td:nth-child(1){ left:0;    background:#fff;font-weight:600;color:#0f172a;font-size:12px }
-.dv-tbl.freeze-5 tbody td:nth-child(2), .dv-tbl.freeze-4 tbody td:nth-child(2), .dv-tbl.freeze-6 tbody td:nth-child(2){ left:140px;background:#fff }
-.dv-tbl.freeze-5 tbody td:nth-child(3), .dv-tbl.freeze-4 tbody td:nth-child(3), .dv-tbl.freeze-6 tbody td:nth-child(3){ left:240px;background:#fff }
-.dv-tbl.freeze-5 tbody td:nth-child(4), .dv-tbl.freeze-4 tbody td:nth-child(4), .dv-tbl.freeze-6 tbody td:nth-child(4){ left:350px;background:#fff }
-.dv-tbl.freeze-5 tbody td:nth-child(5), .dv-tbl.freeze-6 tbody td:nth-child(5){ left:510px;background:#fff }
+.dv-tbl.freeze-5 tbody td:nth-child(3), .dv-tbl.freeze-4 tbody td:nth-child(2), .dv-tbl.freeze-6 tbody td:nth-child(2){ left:140px;background:#fff }
+.dv-tbl.freeze-5 tbody td:nth-child(4), .dv-tbl.freeze-4 tbody td:nth-child(3), .dv-tbl.freeze-6 tbody td:nth-child(3){ left:240px;background:#fff }
+.dv-tbl.freeze-5 tbody td:nth-child(5), .dv-tbl.freeze-4 tbody td:nth-child(4), .dv-tbl.freeze-6 tbody td:nth-child(4){ left:350px;background:#fff }
+.dv-tbl.freeze-5 tbody td:nth-child(6), .dv-tbl.freeze-6 tbody td:nth-child(5){ left:510px;background:#fff }
 .dv-tbl.freeze-6 tbody td:nth-child(6){ left:650px;background:#fff }
 .dv-tbl.freeze-5 tfoot td:nth-child(1), .dv-tbl.freeze-4 tfoot td:nth-child(1), .dv-tbl.freeze-6 tfoot td:nth-child(1){ left:0;    z-index:21;background:#f1f5f9 }
-.dv-tbl.freeze-5 tfoot td:nth-child(2), .dv-tbl.freeze-4 tfoot td:nth-child(2), .dv-tbl.freeze-6 tfoot td:nth-child(2){ left:140px;z-index:20;background:#f1f5f9 }
-.dv-tbl.freeze-5 tfoot td:nth-child(3), .dv-tbl.freeze-4 tfoot td:nth-child(3), .dv-tbl.freeze-6 tfoot td:nth-child(3){ left:240px;z-index:19;background:#f1f5f9 }
-.dv-tbl.freeze-5 tfoot td:nth-child(4), .dv-tbl.freeze-4 tfoot td:nth-child(4), .dv-tbl.freeze-6 tfoot td:nth-child(4){ left:350px;z-index:18;background:#f1f5f9 }
-.dv-tbl.freeze-5 tfoot td:nth-child(5), .dv-tbl.freeze-6 tfoot td:nth-child(5){ left:510px;z-index:17;background:#f1f5f9 }
+.dv-tbl.freeze-5 tfoot td:nth-child(3), .dv-tbl.freeze-4 tfoot td:nth-child(2), .dv-tbl.freeze-6 tfoot td:nth-child(2){ left:140px;z-index:20;background:#f1f5f9 }
+.dv-tbl.freeze-5 tfoot td:nth-child(4), .dv-tbl.freeze-4 tfoot td:nth-child(3), .dv-tbl.freeze-6 tfoot td:nth-child(3){ left:240px;z-index:19;background:#f1f5f9 }
+.dv-tbl.freeze-5 tfoot td:nth-child(5), .dv-tbl.freeze-4 tfoot td:nth-child(4), .dv-tbl.freeze-6 tfoot td:nth-child(4){ left:350px;z-index:18;background:#f1f5f9 }
+.dv-tbl.freeze-5 tfoot td:nth-child(6), .dv-tbl.freeze-6 tfoot td:nth-child(5){ left:510px;z-index:17;background:#f1f5f9 }
 /* .freeze-4 (Unbilled Revenue / Unposted Cost drill-downs): fixed widths so the
    sticky left offsets line up exactly and frozen columns never overlap */
 .dv-tbl.freeze-4 thead th:nth-child(-n+4), .dv-tbl.freeze-4 tbody td:nth-child(-n+4), .dv-tbl.freeze-4 tfoot td:nth-child(-n+4){box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1087,10 +1185,10 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
 .dv-tbl.freeze-4 thead th:nth-child(4), .dv-tbl.freeze-4 tbody td:nth-child(4), .dv-tbl.freeze-4 tfoot td:nth-child(4){left:430px;width:130px;min-width:130px;max-width:130px;box-shadow:2px 0 0 #e2e8f0}
 .dv-tbl.freeze-6 tfoot td:nth-child(6){ left:650px;z-index:16;background:#f1f5f9 }
 .dv-tbl.freeze-5 tbody tr:hover td:nth-child(1), .dv-tbl.freeze-4 tbody tr:hover td:nth-child(1), .dv-tbl.freeze-6 tbody tr:hover td:nth-child(1),
-.dv-tbl.freeze-5 tbody tr:hover td:nth-child(2), .dv-tbl.freeze-4 tbody tr:hover td:nth-child(2), .dv-tbl.freeze-6 tbody tr:hover td:nth-child(2),
-.dv-tbl.freeze-5 tbody tr:hover td:nth-child(3), .dv-tbl.freeze-4 tbody tr:hover td:nth-child(3), .dv-tbl.freeze-6 tbody tr:hover td:nth-child(3),
-.dv-tbl.freeze-5 tbody tr:hover td:nth-child(4), .dv-tbl.freeze-4 tbody tr:hover td:nth-child(4), .dv-tbl.freeze-6 tbody tr:hover td:nth-child(4),
-.dv-tbl.freeze-5 tbody tr:hover td:nth-child(5), .dv-tbl.freeze-6 tbody tr:hover td:nth-child(5),
+.dv-tbl.freeze-5 tbody tr:hover td:nth-child(3), .dv-tbl.freeze-4 tbody tr:hover td:nth-child(2), .dv-tbl.freeze-6 tbody tr:hover td:nth-child(2),
+.dv-tbl.freeze-5 tbody tr:hover td:nth-child(4), .dv-tbl.freeze-4 tbody tr:hover td:nth-child(3), .dv-tbl.freeze-6 tbody tr:hover td:nth-child(3),
+.dv-tbl.freeze-5 tbody tr:hover td:nth-child(5), .dv-tbl.freeze-4 tbody tr:hover td:nth-child(4), .dv-tbl.freeze-6 tbody tr:hover td:nth-child(4),
+.dv-tbl.freeze-5 tbody tr:hover td:nth-child(6), .dv-tbl.freeze-6 tbody tr:hover td:nth-child(5),
 .dv-tbl.freeze-6 tbody tr:hover td:nth-child(6){ background:#eff6ff }
 
 /* Centre-align all detail view cells and headers */
@@ -1129,6 +1227,104 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
 .tgl-switch input:checked + .tgl-track{background:var(--accent)}
 .tgl-switch input:checked + .tgl-track::before{transform:translateX(17px)}
 .tgl-switch input:focus-visible + .tgl-track{outline:2px solid var(--accent-border);outline-offset:2px}
+.ec-btn:hover{background:var(--bg);color:var(--text1)}
+</style>
+<style id="tb-bell-css">
+/* New-data bell (01-Dec-2026) */
+.tb-bell{position:relative;margin-right:8px}
+.tb-bell-btn{position:relative;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:9px;cursor:pointer;font-size:17px;color:var(--navy-900);background:#F1F5F9;border:1px solid #B9C9DC;box-shadow:0 2px 6px rgba(15,31,46,.14),0 1px 2px rgba(15,31,46,.08);transition:background .15s,border-color .15s}
+.tb-bell-btn:hover{background:#E5EDF7}
+.tb-bell.open .tb-bell-btn{background:var(--accent-bg);border-color:var(--accent-border)}
+.tb-bell-dot{position:absolute;top:5px;right:6px;width:9px;height:9px;border-radius:50%;background:#E5484D;border:2px solid #fff;display:none}
+.tb-bell.has-new .tb-bell-dot{display:block;animation:bellDot 1.6s ease-out infinite}
+@keyframes bellDot{0%{box-shadow:0 0 0 0 rgba(229,72,77,.55)}70%{box-shadow:0 0 0 7px rgba(229,72,77,0)}100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}}
+.tb-bell-btn i{display:inline-block}
+.tb-bell.shake .tb-bell-btn i{animation:bellRing 1.4s ease-in-out 1;transform-origin:50% 8%}
+@keyframes bellShake{0%,100%{transform:rotate(0)}15%{transform:rotate(16deg)}30%{transform:rotate(-14deg)}45%{transform:rotate(10deg)}60%{transform:rotate(-8deg)}75%{transform:rotate(4deg)}}
+/* real bell ring: grows, swings left-right from the top (like a hanging bell), settles back (01-Dec-2026) */
+@keyframes bellRing{0%{transform:scale(1) rotate(0)}8%{transform:scale(1.32) rotate(0)}16%{transform:scale(1.32) rotate(22deg)}26%{transform:scale(1.32) rotate(-20deg)}36%{transform:scale(1.3) rotate(16deg)}46%{transform:scale(1.28) rotate(-13deg)}56%{transform:scale(1.24) rotate(9deg)}66%{transform:scale(1.18) rotate(-6deg)}76%{transform:scale(1.1) rotate(3deg)}88%{transform:scale(1.03) rotate(-1deg)}100%{transform:scale(1) rotate(0)}}
+.tb-bell-dd{position:absolute;right:0;top:100%;margin-top:8px;width:300px;background:#fff;border:1px solid #DCE5F0;border-radius:16px;box-shadow:0 24px 48px -12px rgba(15,31,46,.35),0 2px 6px rgba(15,31,46,.08);z-index:999;overflow:hidden;transform-origin:top right;transform:scaleY(.85) scaleX(.92);opacity:0;pointer-events:none;visibility:hidden;transition:transform .2s ease,opacity .15s ease,visibility 0s linear .2s}
+.tb-bell.open .tb-bell-dd{transform:none;opacity:1;pointer-events:auto;visibility:visible;transition:transform .28s cubic-bezier(.34,1.56,.64,1),opacity .18s ease,visibility 0s}
+.tb-bell-h{padding:12px 16px 10px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);border-bottom:1px solid var(--border)}
+.tb-bell-empty{display:flex;align-items:center;gap:8px;padding:16px;font-size:12.5px;color:var(--text2)}
+.tb-bell-empty i{color:#22C55E;font-size:17px}
+.tb-bell-new{display:none;padding:14px 16px 16px}
+.tb-bell.has-new .tb-bell-empty{display:none}
+.tb-bell.has-new .tb-bell-new{display:block}
+.tb-bell-t{display:flex;gap:10px;align-items:flex-start}
+.tb-bell-ic{width:32px;height:32px;border-radius:10px;background:#FDECEC;color:#E5484D;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.tb-bell-t b{display:block;font-size:13px;color:var(--text1)}
+.tb-bell-t > div span{display:block;font-size:11px;color:var(--text3);margin-top:1px}
+.tb-bell-msg{font-size:12px;color:var(--text2);margin:10px 0 12px;line-height:1.45}
+.tb-bell-go{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 12px;border-radius:10px;border:none;cursor:pointer;background:#1D4E73;color:#fff;font-family:inherit;font-size:12.5px;font-weight:600;transition:background .15s,transform .1s}
+.tb-bell-go:hover{background:#163d5a}
+.tb-bell-go:active{transform:scale(.98)}
+.ui-toast-bell{display:none;font-size:19px;color:#FBBF24;flex-shrink:0}
+#uiToast.is-bell .ui-toast-bell{display:block;animation:bellShake .9s cubic-bezier(.36,.07,.19,.97) 1;transform-origin:50% 10%}
+#uiToast.is-bell svg{display:none}
+.tb-bell-ic i{display:block;font-size:18px;line-height:1}
+/* new pendencies: unread count, one row per report, sound switch */
+.tb-bell-h{display:flex;align-items:center;justify-content:space-between}
+.tb-bell-snd{border:none;background:none;padding:2px 4px;border-radius:6px;cursor:pointer;font-size:15px;line-height:1;color:var(--text3)}
+.tb-bell-snd:hover{background:#F1F5F9;color:var(--text1)}
+.tb-bell-count{position:absolute;top:-6px;right:-7px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#E5484D;border:2px solid #fff;color:#fff;font-size:10px;font-weight:700;line-height:14px;text-align:center;box-sizing:border-box;display:none}
+.tb-bell.has-count .tb-bell-count{display:block}
+.tb-bell.has-count .tb-bell-dot{display:none}
+.tb-bell-pend{display:none}
+.tb-bell.has-pend .tb-bell-empty{display:none}
+.tb-bell.has-pend .tb-bell-pend{display:block}
+.tb-bell.has-new .tb-bell-pend{border-top:1px solid var(--border)}
+.tb-pend-row{display:flex;align-items:center;gap:10px;width:100%;padding:11px 16px;border:none;border-bottom:1px solid var(--border);background:#fff;cursor:pointer;text-align:left;font-family:inherit}
+.tb-pend-row:hover,.tb-pend-row:focus-visible{background:#F5F8FC}
+.tb-pend-ic{width:32px;height:32px;border-radius:10px;background:#EAF1FB;color:#1D4E73;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.tb-pend-tx{flex:1;min-width:0}
+.tb-pend-tx b{display:block;font-size:13px;color:var(--text1)}
+.tb-pend-tx span{display:block;font-size:11px;color:var(--text3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-pend-n{font-size:12px;font-weight:700;color:#C5303A;background:#FDECEC;border-radius:10px;padding:2px 8px;flex-shrink:0}
+.tb-pend-ft{padding:9px 16px;font-size:11px;color:var(--text3)}
+/* Message Center: missed notifications */
+.tb-mc-link{display:flex;align-items:center;gap:8px;width:100%;padding:11px 16px;border:none;border-top:1px solid var(--border);background:#F8FAFC;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:600;color:#1D4E73;text-align:left}
+.tb-mc-link:hover,.tb-mc-link:focus-visible{background:#EEF4FB}
+.mc-badge{display:none;margin-left:auto;min-width:18px;padding:1px 6px;border-radius:9px;background:#E5484D;color:#fff;font-size:10.5px;font-weight:700;text-align:center;box-sizing:border-box}
+.mc-badge.on{display:inline-block}
+.mc-box{width:min(460px,calc(100vw - 32px));max-height:min(640px,calc(100vh - 64px));display:flex;flex-direction:column;background:#fff;border-radius:16px;box-shadow:0 24px 48px -12px rgba(15,31,46,.45);overflow:hidden}
+.mc-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.mc-head b{flex:1;font-size:15px;color:var(--text1)}
+.mc-head button{border:none;background:none;cursor:pointer;font-family:inherit;font-size:12px;font-weight:600;color:#1D4E73;padding:5px 8px;border-radius:7px}
+.mc-head button:hover{background:#EEF4FB}
+.mc-head button:disabled{color:var(--text3);cursor:default;background:none}
+.mc-tabs{display:flex;gap:4px;padding:0 12px;border-bottom:1px solid var(--border)}
+.mc-tabs button{display:flex;align-items:center;gap:6px;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:600;color:var(--text3);padding:10px 8px}
+.mc-tabs button[aria-selected=true]{color:#1F3A6E;border-bottom-color:#1F3A6E}
+.mc-tabs .mc-n{min-width:18px;padding:1px 6px;border-radius:9px;background:#EEF1F6;color:var(--text2);font-size:10.5px;box-sizing:border-box}
+.mc-body{overflow-y:auto;flex:1;min-height:0}
+.mc-day{padding:10px 16px 6px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);background:#F8FAFC;border-bottom:1px solid var(--border)}
+.mc-body .tb-pend-row.read b{font-weight:500;color:var(--text2)}
+.mc-body .tb-pend-row.read .tb-pend-n{background:#EEF1F6;color:var(--text2)}
+.mc-empty{padding:40px 24px;text-align:center;font-size:13px;color:var(--text2)}
+.mc-empty i{display:block;font-size:28px;color:#22C55E;margin-bottom:8px}
+.mc-foot{padding:9px 16px;border-top:1px solid var(--border);font-size:11px;color:var(--text3)}
+/* soft red gradient drifting back and forth behind the card's bell (01-Dec-2026) */
+.tb-bell.has-new .tb-bell-ic{background:linear-gradient(120deg,#FDECEC 0%,#FFC9CC 45%,#FDECEC 90%);background-size:220% 100%;animation:bellGlow 2.4s ease-in-out infinite alternate}
+@keyframes bellGlow{0%{background-position:0% 50%}100%{background-position:100% 50%}}
+@media (prefers-reduced-motion:reduce){.tb-bell.has-new .tb-bell-ic{animation:none}#uiToast.is-bell .ui-toast-bell{animation:none}.tb-bell.shake .tb-bell-btn i,.tb-bell.has-new .tb-bell-dot{animation:none}}
+</style>
+<style id="sb-day-v2">
+/* Day sky v2: soft bloom, hazy far clouds, sun glints, slow light sweep (plane strip untouched) */
+.sb-hdr.sky-day .sb-tint{opacity:1;background:radial-gradient(ellipse at 90% 0%,rgba(150,200,255,.5),rgba(150,200,255,0) 60%)}
+.sb-sun::before{content:"";position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;opacity:0;pointer-events:none;
+ background:radial-gradient(circle,rgba(255,244,200,.55),rgba(255,244,200,.18) 45%,rgba(255,244,200,0) 70%);transition:opacity 1.5s;animation:sbBloom 6s ease-in-out infinite}
+.sb-hdr.sky-day .sb-sun::before{opacity:1}
+@keyframes sbBloom{50%{transform:scale(1.12);opacity:.75}}
+.sb-cloud.c5{top:30px;width:56px;animation-duration:150s;animation-delay:-60s;filter:blur(1.4px)}
+.sb-cloud.c6{top:44px;width:40px;animation-duration:180s;animation-delay:-110s;filter:blur(1.8px)}
+.sb-hdr.sky-day .sb-cloud.c5{opacity:.22}.sb-hdr.sky-day .sb-cloud.c6{opacity:.16}
+.sb-haze{position:absolute;left:0;right:0;bottom:0;height:34px;opacity:0;transition:opacity 1.5s;background:linear-gradient(to top,rgba(190,220,255,.22),rgba(190,220,255,0))}
+.sb-hdr.sky-day .sb-haze{opacity:1}
+.sb-sky::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-40%;width:30%;opacity:0;pointer-events:none;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.10),rgba(255,255,255,0));transform:skewX(-18deg)}
+.sb-hdr.sky-day .sb-sky::after{animation:sbSweep 11s ease-in-out infinite}
+@keyframes sbSweep{0%,55%{left:-40%;opacity:0}60%{opacity:1}100%{left:130%;opacity:0}}
+@media (prefers-reduced-motion:reduce){.sb-sun::before,.sb-sky::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1219,7 +1415,7 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
         <svg class="sb-wave sb-wave-front" style="z-index:1" viewBox="0 0 240 20" preserveAspectRatio="none"><path d="M0 8 Q 15 2 30 8 T 60 8 T 90 8 T 120 8 T 150 8 T 180 8 T 210 8 T 240 8 V 20 H 0 Z"/><path d="M0 8 Q 15 2 30 8 T 60 8 T 90 8 T 120 8 T 150 8 T 180 8 T 210 8 T 240 8 V 20 H 0 Z" transform="translate(240 0)"/></svg>
       </div
 >
-      <div style="display:flex;align-items:center;gap:10px;position:relative;z-index:1">
+      <div style="display:flex;align-items:center;gap:10px;position:relative;z-index:1;cursor:pointer" id="sb-home" role="button" tabindex="0" title="Open Summary" onclick="openSummary()" onkeydown="if(event.key==='Enter')openSummary()">
         <div class="sb-logo-shine" style="height:32px;display:flex;align-items:center;position:relative;overflow:hidden"><img class="sb-logo-img" src="data:image/png;base64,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" style="height:32px;width:auto;filter:brightness(0) invert(1)" alt="SAR"/></div>
         <div style="width:1px;height:24px;background:rgba(255,255,255,.15);flex-shrink:0"></div>
         <div><div style="font-size:16px;font-weight:700;color:#F0F6FC;line-height:1.2">SAR Logistics</div><div style="font-size:11.5px;color:rgba(181,212,244,.85);margin-top:1px;font-weight:500">USA</div></div>
@@ -1227,91 +1423,15 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
       <div style="height:12px;display:flex;align-items:center;justify-content:flex-end;position:relative;z-index:1"><span id="sidebar-direction-label" style="font-size:10px;font-weight:700;letter-spacing:.12em;color:rgba(181,212,244,.85);text-transform:uppercase;white-space:nowrap"></span></div>
     </div>
       <div class="sidebar-body-row">
-      <!-- Icon rail — visible once a direction is selected -->
-      <div class="lob-icon-rail" id="lob-icon-rail">
-        <div class="rail-btn active" id="rail-sea" onclick="railSelect('sea')" title="Sea"><i class="ti ti-anchor"></i></div>
-        <div class="rail-btn" id="rail-air" onclick="railSelect('air')" title="Air"><i class="ti ti-plane"></i></div>
-        <div class="rail-btn" id="rail-road" onclick="railSelect('road')" title="Roadways"><i class="ti ti-truck"></i></div>
-        <div class="rail-btn" id="rail-gen" onclick="railSelect('gen')" title="General"><i class="ti ti-package"></i></div>
-      </div>
       <div class="sidebar-main-col">
-      <!-- LOB Navigation — Accordion List -->
-      <div class="lob-nav-zone" id="lob-nav-zone">
-        <div class="lob-row-list">
-
-          <div class="lob-row" id="lob-row-sea" data-lob="sea">
-            <div class="lob-row-head" onclick="toggleLobRow('sea')">
-              <div class="lob-row-illus"></div>
-              <div class="lob-row-icon-badge"><i class="ti ti-anchor"></i></div>
-              <div class="lob-row-name" style="flex:1">Sea</div>
-              <i class="ti ti-chevron-down lob-row-chev"></i>
-            </div>
-            <div class="lob-sub-wrap"><div class="lob-sub-inner">
-              <div class="lob-sub-item" id="dir-sub-export" onclick="event.stopPropagation();setDirection('Export')">
-                <div class="lob-sub-name" style="flex:1">Sea Export</div>
-                <i class="ti ti-chevron-right" style="font-size:13px;color:rgba(255,255,255,.4)"></i>
-              </div>
-              <div class="lob-sub-item" id="dir-sub-import" onclick="event.stopPropagation();setDirection('Import')">
-                <div class="lob-sub-name" style="flex:1">Sea Import</div>
-                <i class="ti ti-chevron-right" style="font-size:13px;color:rgba(255,255,255,.4)"></i>
-              </div>
-            </div></div>
-          </div>
-
-          <div class="lob-row" id="lob-row-air" data-lob="air">
-            <div class="lob-row-head" onclick="toggleLobRow('air')">
-              <div class="lob-row-illus"></div>
-              <div class="lob-row-icon-badge"><i class="ti ti-plane"></i></div>
-              <div class="lob-row-name" style="flex:1">Air</div>
-              <i class="ti ti-chevron-down lob-row-chev"></i>
-            </div>
-            <div class="lob-sub-wrap"><div class="lob-sub-inner">
-              <div class="lob-sub-item" id="dir-sub-air-export" onclick="event.stopPropagation();setDirection('Export')">
-                <div class="lob-sub-name" style="flex:1">Air Export</div>
-                <i class="ti ti-chevron-right" style="font-size:13px;color:rgba(255,255,255,.4)"></i>
-              </div>
-              <div class="lob-sub-item" id="dir-sub-air-import" onclick="event.stopPropagation();setDirection('Import')">
-                <div class="lob-sub-name" style="flex:1">Air Import</div>
-                <i class="ti ti-chevron-right" style="font-size:13px;color:rgba(255,255,255,.4)"></i>
-              </div>
-            </div></div>
-          </div>
-
-          <div class="lob-row" id="lob-row-road" data-lob="road">
-            <div class="lob-row-head" onclick="toggleLobRow('road')">
-              <div class="lob-row-illus"></div>
-              <div class="lob-row-icon-badge"><i class="ti ti-truck"></i></div>
-              <div class="lob-row-name" style="flex:1">Roadways</div>
-              <i class="ti ti-chevron-down lob-row-chev"></i>
-            </div>
-            <div class="lob-sub-wrap"><div class="lob-sub-inner">
-              <div class="lob-sub-item" id="dir-sub-road-export" onclick="event.stopPropagation();setDirection('Export')">
-                <div class="lob-sub-name" style="flex:1">Road Export</div>
-                <i class="ti ti-chevron-right" style="font-size:13px;color:rgba(255,255,255,.4)"></i>
-              </div>
-              <div class="lob-sub-item" id="dir-sub-road-domestic" onclick="event.stopPropagation();setDirection('Domestic')">
-                <div class="lob-sub-name" style="flex:1">Road Domestic</div>
-                <i class="ti ti-chevron-right" style="font-size:13px;color:rgba(255,255,255,.4)"></i>
-              </div>
-            </div></div>
-          </div>
-
-          <div class="lob-row" id="lob-row-gen" data-lob="gen">
-            <div class="lob-row-head" onclick="selectGenLob()">
-              <div class="lob-row-illus"></div>
-              <div class="lob-row-icon-badge"><i class="ti ti-package"></i></div>
-              <div class="lob-row-name" style="flex:1">General</div>
-              <i class="ti ti-chevron-right" style="font-size:14px;color:rgba(255,255,255,.4)"></i>
-            </div>
-          </div>
-
-        </div>
-      </div>
-            <div class="sidebar-nav-scroll" id="main-nav-scroll" style="display:none">
+            <div class="sidebar-nav-scroll" id="main-nav-scroll">
       <!-- Summary at top -->
       <div id="sec-summary-body" style="display:block;max-height:none!important">
         <div class="nav-item" data-tooltip="Summary — Overall dashboard overview" onclick="setPage('summary','Summary','Summary',this)" id="nav-summary">
           <i class="ti ti-layout-dashboard"></i><span class="nav-item-label">Summary</span>
+        </div>
+        <div class="nav-item" data-tooltip="Comments on shipments, with their history" onclick="setPage('comments','Comments','Comments',this)" id="nav-comments">
+          <i class="ti ti-message-2"></i><span class="nav-item-label">Comments</span>
         </div>
       </div>
 
@@ -1339,11 +1459,11 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
         <i class="ti ti-chevron-down sec-chev"></i>
       </div>
       <div class="nav-section-body" id="sec-performance-body">
-        <div class="nav-item" data-tooltip="Revenue not billed within 3 days of SOB" onclick="setPage('revenue-not-billed','Revenue Not Billed within 3 Days of SOB','Job: Revenue, Cost &amp; Profit',this)">
-          <i class="ti ti-receipt"></i><span class="nav-item-label">Revenue Not Billed within 3 Days of SOB</span><span class="nav-badge hidden" id="badge-revenue-not-billed-2">0</span>
+        <div class="nav-item" data-tooltip="Unbilled Revenue" onclick="setPage('revenue-not-billed','Unbilled Revenue','Job: Revenue, Cost &amp; Profit',this)">
+          <i class="ti ti-receipt"></i><span class="nav-item-label">Unbilled Revenue</span><span class="nav-badge hidden" id="badge-revenue-not-billed-2">0</span>
         </div>
-        <div class="nav-item" data-tooltip="Cost not posted within 7 days of SOB" onclick="setPage('cost-not-posted','Cost Not Posted within 7 Days of SOB','Job: Revenue, Cost &amp; Profit',this)">
-          <i class="ti ti-coins"></i><span class="nav-item-label">Cost Not Posted within 7 Days of SOB</span><span class="nav-badge hidden" id="badge-cost-not-posted-2">0</span>
+        <div class="nav-item" data-tooltip="Unposted Cost" onclick="setPage('cost-not-posted','Unposted Cost','Job: Revenue, Cost &amp; Profit',this)">
+          <i class="ti ti-coins"></i><span class="nav-item-label">Unposted Cost</span><span class="nav-badge hidden" id="badge-cost-not-posted-2">0</span>
         </div>
       </div><!-- /sec-performance-body -->
 
@@ -1402,6 +1522,27 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
     <div class="tb-divider"></div>
     <div id="tb-filter-row" style="display:flex;align-items:center;gap:8px;flex:1"><!-- filters injected here --></div>
     <div class="tb-spacer"></div>
+    <button class="tb-hamburger-btn tb-refresh-btn" id="tbRefreshBtn" onclick="refreshCurrentPage()" title="Refresh data" style="display:none"><i class="ti ti-refresh"></i></button>
+    <!-- New-data bell: rings when a sync has finished pushing new data (01-Dec-2026) -->
+    <div class="tb-bell" id="tbBell">
+      <button class="tb-bell-btn" id="tbBellBtn" type="button" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">
+        <i class="ti ti-bell"></i><span class="tb-bell-dot" aria-hidden="true"></span><span class="tb-bell-count" id="tbBellCount"></span>
+      </button>
+      <div class="tb-bell-dd" id="tbBellDd" role="dialog" aria-label="Notifications">
+        <div class="tb-bell-h">Notifications<button class="tb-bell-snd" id="tbBellSnd" type="button"></button></div>
+        <div class="tb-bell-empty"><i class="ti ti-circle-check"></i>You're up to date</div>
+        <div class="tb-bell-new">
+          <div class="tb-bell-t"><span class="tb-bell-ic"><i class="ti ti-bell-filled"></i></span><div><b>New data available</b><span id="tbBellWhen"></span></div></div>
+          <div class="tb-bell-msg">The data was updated. Please refresh the dashboard to see it.</div>
+          <button class="tb-bell-go" id="tbBellGo" type="button"><i class="ti ti-refresh"></i>Refresh now</button>
+        </div>
+        <div class="tb-bell-pend">
+          <div id="tbPendList"></div>
+          <div class="tb-pend-ft">Click a row to read it. When you close the bell, the rest moves to Missed in the Message Center.</div>
+        </div>
+        <button class="tb-mc-link" type="button" onclick="openMessageCenter()"><i class="ti ti-mail"></i>Message Center<span class="mc-badge"></span></button>
+      </div>
+    </div>
     <div class="tb-hamburger-menu">
       <button class="tb-hamburger-btn" onclick="toggleUserMenu()" id="userMenuBtn">
         <i class="ti ti-menu-2"></i>
@@ -1425,6 +1566,9 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
           </div>
         </div>
         <div class="tb-ud-divider"></div>
+        <button class="tb-ud-item tb-ud-btn" onclick="toggleUserMenu();openMessageCenter()">
+          <i class="ti ti-mail"></i>Message Center<span class="mc-badge"></span>
+        </button>
         <button class="tb-ud-item tb-ud-btn" id="feedbackBtn" onclick="openFeedback();toggleUserMenu()">
           <i class="ti ti-message-circle"></i>Submit a Ticket
         </button>
@@ -1445,7 +1589,7 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
     <div class="content">
 
       <!-- PAGE: Summary -->
-      <!-- LOB skeleton placeholder — shown before direction is selected -->
+      <!-- Home illustration — shown until the data has loaded -->
       <div class="sk-wrap" id="sk-lob-placeholder">
         <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:0;position:relative">
           <div style="position:absolute;width:1100px;height:1100px;border-radius:50%;background:radial-gradient(circle, rgba(31,58,110,.06) 0%, transparent 70%);pointer-events:none"></div>
@@ -1531,7 +1675,6 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
               </div>
             </div>
           </div>
-          <button class="dv-btn" onclick="refreshData('summary')" style="display:inline-flex;align-items:center;gap:5px"><i class="ti ti-refresh" style="font-size:13px"></i> Refresh</button>
         </div>
         <!-- Charts container -->
         <div id="summary-charts" style="overflow-y:auto"></div>
@@ -1602,7 +1745,6 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
               </div>
             </div>
           </div>
-          <button class="dv-btn" onclick="refreshData('open-jobs')" style="display:inline-flex;align-items:center;gap:5px"><i class="ti ti-refresh" style="font-size:13px"></i> Refresh</button>
         </div>
 
         <div class="kpi-row">
@@ -1705,7 +1847,6 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
               </div>
             </div>
           </div>
-          <button class="dv-btn" onclick="refreshData('low-profit')" style="display:inline-flex;align-items:center;gap:5px"><i class="ti ti-refresh" style="font-size:13px"></i> Refresh</button>
         </div>
 
         <div class="kpi-row">
@@ -1808,7 +1949,6 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
               </div>
             </div>
           </div>
-          <button class="dv-btn" onclick="refreshData('total-jobs')" style="display:inline-flex;align-items:center;gap:5px"><i class="ti ti-refresh" style="font-size:13px"></i> Refresh</button>
         </div>
 
         <div class="sec-hd">
@@ -1893,7 +2033,6 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
               </div>
             </div>
           </div>
-          <button class="dv-btn" onclick="refreshData('unbilled-rev')" style="display:inline-flex;align-items:center;gap:5px"><i class="ti ti-refresh" style="font-size:13px"></i> Refresh</button>
         </div>
         <div class="kpi-row" style="grid-template-columns:repeat(2,minmax(0,1fr))">
           <div class="kpi blue">
@@ -1908,7 +2047,7 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
           </div>
         </div>
         <div class="sec-hd">
-          <div class="sec-title">Branch › Job Owner — Revenue not billed within 3 days of SOB</div>
+          <div class="sec-title">Branch › Job Owner — Unbilled Revenue</div>
           <div style="display:flex;align-items:center;gap:6px">
             <div class="sec-ct" id="sc-unbilled-rev">Loading…</div>
             <div style="width:1px;height:14px;background:var(--border);margin:0 2px"></div>
@@ -2002,7 +2141,6 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
               </div>
             </div>
           </div>
-          <button class="dv-btn" onclick="refreshData('unposted-cost')" style="display:inline-flex;align-items:center;gap:5px"><i class="ti ti-refresh" style="font-size:13px"></i> Refresh</button>
         </div>
         <div class="kpi-row" style="grid-template-columns:repeat(2,minmax(0,1fr))">
           <div class="kpi blue">
@@ -2017,7 +2155,7 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
           </div>
         </div>
         <div class="sec-hd">
-          <div class="sec-title">Branch › Job Owner — Cost not posted within 7 days of SOB</div>
+          <div class="sec-title">Branch › Job Owner — Unposted Cost</div>
           <div style="display:flex;align-items:center;gap:6px">
             <div class="sec-ct" id="sc-unposted-cost">Loading…</div>
             <div style="width:1px;height:14px;background:var(--border);margin:0 2px"></div>
@@ -2075,6 +2213,15 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
       <div class="page" id="page-irn-inv"><div class="ph-wrap"><i class="ti ti-alert-triangle"></i><p>Invoice IRN failed/missing — coming soon</p></div></div>
       <div class="page" id="page-irn-cn"><div class="ph-wrap"><i class="ti ti-receipt-off"></i><p>Credit note IRN missing — coming soon</p></div></div>
       
+      <div class="page" id="page-comments">
+        <div class="cm-page">
+          <div class="cm-card">
+            <div class="cm-find"><label for="cmFind">Comments</label><input id="cmFind" type="search" placeholder="Shipment number, comment or name" autocomplete="off" oninput="cmPageDraw()"></div>
+            <div class="cm-list" id="cmList"></div>
+          </div>
+          <div class="cm-card"><div class="cm-thread" id="cmThread"></div></div>
+        </div>
+      </div>
       <div class="page" id="page-teams"><div class="ph-wrap"><i class="ti ti-users"></i><p>Loading teams…</p></div></div>
       <div class="page" id="page-usage" style="height:100%">
         <div style="padding:20px 24px 0;height:100%;box-sizing:border-box;display:flex;flex-direction:column">
@@ -2205,7 +2352,7 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
 </div>
 
 <div id="topProgress"></div>
-<div id="uiToast"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><span id="uiToastText">Data refreshed</span></div>
+<div id="uiToast"><i class="ti ti-bell-filled ui-toast-bell" aria-hidden="true"></i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><span id="uiToastText">Data refreshed</span></div>
 
 <script>
 // ── Lottie: Supply Chain & Logistics animation for the loading-skeleton detail panel ──
@@ -2243,10 +2390,8 @@ function updateMainMetricsBadges(skipPage) {
   // exactly matches what the page shows (same filterByDate/dropdown/
   // additional-filter logic), instead of a hand-duplicated calculation
   // that could drift out of sync.
-  const renderFns = [
-    renderUnbilledRev, renderUnpostedCost, renderOpenJobs, renderLowProfit
-  ];
-  renderFns.forEach(fn => { try { fn(); } catch(e) { console.warn('[badges] render failed:', fn.name, e); } });
+  const renderFns = { 'unbilled-rev': renderUnbilledRev, 'unposted-cost': renderUnpostedCost, 'open-jobs': renderOpenJobs, 'low-profit': renderLowProfit };
+  Object.entries(renderFns).forEach(([pid, fn]) => { if (pid === skipPage) return; try { fn(); } catch(e) { console.warn('[badges] render failed:', fn.name, e); } });
 }
 
 // ── CUSTOM DROPDOWN CONVERTER — replaces native <select> UI everywhere ──
@@ -2377,6 +2522,8 @@ let dataSyncAt = null;     // ISO time of the last push, from /api/mongo-batch
 function markDataUpdated() {
   lastDataUpdate = dataSyncAt ? Date.parse(dataSyncAt) : null;
   renderLastUpdated();
+  if (window.bellBaseline) window.bellBaseline();   // bell: this data is the new baseline
+  if (window.scanPendencies) window.scanPendencies();
 }
 function renderLastUpdated() {
   // exact date and time of the last push, e.g. "Updated 29 Oct 2026, 1:47 PM"
@@ -2413,7 +2560,7 @@ setInterval(() => { if (document.getElementById('userDropdown')?.classList.conta
 
 // ── KEEPALIVE — prevents Vercel cold starts ──────────────────
 setInterval(async () => {
-  try { await fetch(BATCH_API + '?ping=1', { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' }); }
+  try { await fetch(BATCH_API + '?ping=1'); }
   catch(e) {}
 }, 9 * 60 * 1000);
 
@@ -2427,412 +2574,145 @@ function toggleSidebar() {
   document.body.classList.toggle('sidebar-hidden', !sidebarOpen);
 }
 let currentRole = null;
+let viewAs = null;   // Admin "View as": { email, name, role, active, at } of the user whose view is shown
+// Whose access applies: the signed-in user's, or the one being viewed
+function shownRole()  { return viewAs ? viewAs.role : currentRole; }
+function shownEmail() { return String((viewAs || currentUser || {}).email || '').toLowerCase().trim(); }
 let allSRR = [];
 let rawSRR = [];
+// Commission charges are left out of every report: totals, lists, Summary, bell and downloads.
+// Same rule as Sea: the charges named "COMMISSION", "Tank Commission" and "Tank Agency Commission".
+const isCommission = r => /^(tank\s+(agency\s+)?)?commission(\s+charges?)?$/i.test(String(r.charge || '').trim());
+const noCommission = list => (list || []).filter(r => !isCommission(r));
 let rawWIP  = [];
 let opsMapping = [];  // Ops Mapping tab: Job Owner -> Reporting To (with emails), for data access
 let rlsOwners = null; // Set of visible job-owner keys for the signed-in user; null = sees all jobs
 
-// ── LOB Navigation — 3 State System ──────────────────────────────────────
-// State 1: LOB full screen
-// State 2: LOB minimized + Export/Import cards visible
-// State 3: LOB minimized + direction selected + pages visible
+// ── LOB ──────────────────────────────────────────────────────────────────
+// Every page opens on all LOBs together; the LOB buttons narrow them.
+// The home illustration shows until the data has loaded.
+const LOB_PAGES = ['summary', 'total-jobs', 'open-jobs', 'unbilled-rev', 'unposted-cost', 'low-profit'];
 
-let currentLob = null; // null = state 1, 'sea'|'air' = state 2/3
-
-function matchesCurrentLob(r) {
-  const lobCode = (r.lob || '').toString().trim().toUpperCase();
-  if (!lobCode) return currentLob !== 'air' && currentLob !== 'road' && currentLob !== 'gen'; // no LOB code on record -> treat as Sea (legacy data)
-  // USA (LogiSys/JPA schema) uses readable strings like "SEA EXPORT"/"SEA
-  // IMPORT" rather than Indonesia/Thailand's short codes (FES/FIS/FEA/FIA/
-  // FER/FIR) - detect by a space in the value, since short codes never have one
-  if (lobCode.includes(' ')) {
-    if (currentLob === 'air')  return lobCode.includes('AIR');
-    if (currentLob === 'road') return lobCode.includes('ROAD');
-    if (currentLob === 'gen')  return lobCode.includes('GEN');
-    return lobCode.includes('SEA');
-  }
-  if (currentLob === 'air')  return lobCode.endsWith('A');
-  if (currentLob === 'road') return lobCode.endsWith('R');
-  if (currentLob === 'gen')  return lobCode === 'GEN' || lobCode.startsWith('GEN');
-  return lobCode.endsWith('S');
+// LOB as shown in the filter: "Sea Export", "Road Domestic", "General"...
+// Charge lines (ETD/ETA tab) carry it in lobExportImport. As before, only Sea, Air and Road
+// Export / Import lines count in Unbilled Revenue and Unposted Cost - General and Road Domestic do not.
+function chargeLob(r) {
+  const m = String(r.lobExportImport || '').trim().toUpperCase().match(/^(SEA|AIR|ROAD) (EXPORT|IMPORT)$/);
+  return m ? LOB_WORD[m[1]] + ' ' + LOB_WORD[m[2]] : '';
+}
+const LOB_WORD = { SEA: 'Sea', AIR: 'Air', ROAD: 'Road', EXPORT: 'Export', IMPORT: 'Import', DOMESTIC: 'Domestic' };
+// Jobs: the section comes from the LOB ("SEA EXPORT", or a short code such as FES / FIA / FER; blank = Sea,
+// older data) and the direction from the job's own direction. General has no direction.
+function jobLob(r) {
+  const c = String(r.lob || '').trim().toUpperCase(), long = c.includes(' ');
+  const has = (word, end) => long ? c.includes(word) : c.endsWith(end);
+  const seg = !c ? 'SEA' : (long ? c.includes('GEN') : c.startsWith('GEN')) ? 'GEN' : has('AIR', 'A') ? 'AIR' : has('ROAD', 'R') ? 'ROAD' : has('SEA', 'S') ? 'SEA' : '';
+  if (seg === 'GEN') return 'General';
+  const dir = String(r.direction || '').trim().toUpperCase();
+  return seg && (dir === 'EXPORT' || dir === (seg === 'ROAD' ? 'DOMESTIC' : 'IMPORT')) ? LOB_WORD[seg] + ' ' + LOB_WORD[dir] : '';
+}
+function lobOf(r) { return r._lob !== undefined ? r._lob : jobLob(r); }
+// The jobs of this dashboard: those with one of the LOBs above
+function lobJobs(list) { return (list || []).filter(r => lobOf(r)); }
+// Charge lines as they arrive: dates prepared, commission left out, LOB worked out once
+function chargeLines(rows) {
+  const lines = noCommission(prepUsaRecords(rows));
+  lines.forEach(r => { r._lob = chargeLob(r); });
+  return lines;
 }
 
-function updateRailActive() {
-  ['sea','air','road','gen'].forEach(l => {
-    document.getElementById('rail-' + l)?.classList.toggle('active', l === currentLob);
-  });
-}
-
-// Hide main content until LOB + direction selected
-(function initLobState() {
-  // Hide nav scroll initially
-  const navScroll = document.getElementById('main-nav-scroll');
-  if (navScroll) navScroll.style.display = 'none';
-  // Hide all pages, show skeleton instead — run immediately since DOMContentLoaded
-  // has likely already fired by the time this script executes (script is at page bottom)
-  const hidePages = () => {
-    document.querySelectorAll('.page').forEach(p => { p.style.display = 'none'; p.classList.remove('active'); });
-    const filterRow = document.getElementById('tb-filter-row');
-    if (filterRow) filterRow.style.display = 'none';
-  };
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', hidePages);
-  } else {
-    hidePages();
-  }
-})();
-
-// Show skeleton hint immediately on load (before any LOB is picked)
-document.addEventListener('DOMContentLoaded', () => {
-  const sk = document.getElementById('sk-lob-placeholder');
-  if (sk) sk.classList.add('visible');
-  convertAllSelects();
-});
-if (document.readyState !== 'loading') {
-  const sk0 = document.getElementById('sk-lob-placeholder');
-  if (sk0) sk0.classList.add('visible');
-  convertAllSelects();
-}
-
-// Safely hide the topbar filter row without destroying the moved filter-bar element —
-// restore it to its home page first (same logic setPage uses), then hide the container.
-function hideTopbarFilters() {
-  const pageIdMap = {
-    'revenue-not-billed': 'unbilled-rev',
-    'cost-not-posted':    'unposted-cost',
-  };
+// Home illustration, filters hidden, until the first page opens
+function showHome() {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item,.sys-item').forEach(n => n.classList.remove('active'));
   const filterRow = document.getElementById('tb-filter-row');
-  if (!filterRow) return;
-  const prev = filterRow.querySelector('.filter-bar');
-  if (prev && prev.dataset.pageId) {
-    const prevDivId = pageIdMap[prev.dataset.pageId] || prev.dataset.pageId;
-    const prevPage = document.getElementById('page-' + prevDivId);
-    if (prevPage) prevPage.insertBefore(prev, prevPage.firstChild);
-  }
-  filterRow.style.display = 'none';
+  if (filterRow) filterRow.style.display = 'none';
+  const refreshBtn = document.getElementById('tbRefreshBtn');
+  if (refreshBtn) refreshBtn.style.display = 'none';
+  document.getElementById('sk-lob-placeholder')?.classList.add('visible');
 }
-
-function showTopbarFilters() {
+function leaveHome() {
+  document.getElementById('sk-lob-placeholder')?.classList.remove('visible');
   const filterRow = document.getElementById('tb-filter-row');
   if (filterRow) filterRow.style.display = '';
 }
+showHome();
+document.addEventListener('DOMContentLoaded', convertAllSelects);   // after the whole script has run
 
-function toggleLobRow(lob) {
-  if (['wh'].includes(lob)) return; // disabled
+// Opened by the Summary row in the sidebar and by the logo
+function openSummary() { setPage('summary', 'Summary', 'Summary', document.getElementById('nav-summary')); }
 
-  const rowEl = document.getElementById('lob-row-' + lob);
-  const isCurrentlyActive = rowEl?.classList.contains('active');
-
-  // Clicking an already-open row collapses it
-  if (isCurrentlyActive) {
-    rowEl.classList.remove('active');
-    currentLob = null;
-    return;
+// Picked LOB under the logo: "All LOBs" or the ones chosen
+function updateLobLabel(pageId) {
+  const el = document.getElementById('sidebar-direction-label');
+  if (!el) return;
+  const s = msState['lob-' + pageId];
+  el.textContent = s === null ? 'No LOB selected' : !s || !s.size ? (lobNames(pageId).length === 1 ? lobNames(pageId)[0] : 'All LOBs') : [...s].join(', ');
+}
+// LOB buttons in the top bar, after the other filters, on every report: one per LOB, multi-select.
+// All are selected at first and each click switches that LOB on or off, so the highlighted
+// buttons are always what the report shows. With all of them off the report is empty and says so.
+// State: empty set = all, null = none (as in the other filters).
+// Everyone gets buttons for the LOBs of their own jobs: one LOB = one button. Someone without
+// any jobs gets every LOB.
+function lobNames(pageId) {
+  const picked = msState['lob-' + pageId];
+  return [...new Set([...(allSRR.length ? allSRR : lobJobs(rawSRR)).map(lobOf), ...(picked instanceof Set ? picked : [])])].filter(Boolean).sort();
+}
+function drawLobButtons(pageId) {
+  const bar = document.getElementById('filterbar-' + pageId);   // sits in the top bar while the page is open
+  if (!bar) return;                                             // report pages only
+  let box = document.getElementById('lob-btns-' + pageId);
+  if (!box) {
+    box = document.createElement('div');
+    box.className = 'lob-btns';
+    box.id = 'lob-btns-' + pageId;
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', 'LOB');
+    bar.append(box);
   }
-
-  currentLob = lob;
-  // Switching LOB returns to the direction prompt - nothing is selected for this LOB yet
-  directionConfirmed = false;
-
-  // Make sure accordion is visible (in case rail was showing)
-  const navZone = document.getElementById('lob-nav-zone');
-  if (navZone) navZone.classList.remove('hidden-collapsed');
-  const rail = document.getElementById('lob-icon-rail');
-  if (rail) rail.classList.remove('visible');
-
-  // Restore visibility hidden by the flipLobIconToRail FLIP animation,
-  // same reset as railExpand() - this path bypasses that function when a
-  // different LOB row is clicked directly while the rail is showing
-  document.querySelectorAll('.lob-row-icon-badge').forEach(b => { b.style.visibility = ''; });
-
-  // Hide pages again so focus returns to LOB/direction selection
-  const navScroll0 = document.getElementById('main-nav-scroll');
-  if (navScroll0) navScroll0.style.display = 'none';
-  document.querySelectorAll('.page').forEach(p => {
-    if (p.id !== 'sk-lob-placeholder') p.style.display = 'none';
+  const names = lobNames(pageId);
+  // Redraw only when the LOBs change, so the button just clicked keeps the keyboard focus
+  if (box.children.length !== names.length || names.some((n, i) => box.children[i].dataset.lob !== n)) {
+    box.replaceChildren(...names.map(name => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lob-btn';
+      b.dataset.lob = name;
+      b.textContent = name;
+      b.onclick = () => pickLob(pageId, name);
+      return b;
+    }));
+  }
+  const picked = msState['lob-' + pageId];
+  const some = picked instanceof Set && picked.size > 0;
+  [...box.children].forEach(b => {
+    const on = some ? picked.has(b.dataset.lob) : picked !== null;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on);
   });
-  hideTopbarFilters();
+  updateLobLabel(pageId);   // the label under the logo always matches the buttons
+}
+function pickLob(pageId, name) {
+  const cur = msState['lob-' + pageId];
+  const next = new Set(cur === null ? [] : cur instanceof Set && cur.size ? cur : lobNames(pageId));
+  if (next.has(name)) next.delete(name); else next.add(name);
+  msState['lob-' + pageId] = !next.size ? null : next.size >= lobNames(pageId).length ? new Set() : next;
+  renderPage(pageId);
+  shareLobFilter(pageId);
+}
 
-  // Close all rows, open the clicked one (accordion behavior)
-  ['sea','air','road','gen','wh'].forEach(l => {
-    document.getElementById('lob-row-' + l)?.classList.toggle('active', l === lob);
+// The LOB choice applies to every page at once, so the sidebar counts follow it
+function shareLobFilter(pageId) {
+  const s = msState['lob-' + pageId];
+  LOB_PAGES.forEach(p => {
+    if (p === pageId) return;
+    msState['lob-' + p] = s instanceof Set ? new Set(s) : s;
   });
-
-  updateDirCounts();
-  updateTopbarLabel();
-  updateRailActive();
-
-  // Show skeleton hint if no direction chosen yet for this LOB
-  if (!currentDirection || !document.getElementById('main-nav-scroll') || document.getElementById('main-nav-scroll').style.display === 'none') {
-    const skPlaceholder = document.getElementById('sk-lob-placeholder');
-    if (skPlaceholder) skPlaceholder.classList.add('visible');
-    const t = document.getElementById('sk-hint-title');
-    const s = document.getElementById('sk-hint-sub');
-    if (t) t.textContent = 'Select a direction to get started';
-    if (s) s.innerHTML = lob === 'road' ? 'Choose Export or Domestic<br>from the left panel' : 'Choose Export or Import<br>from the left panel';
-  }
+  updateLobLabel(pageId);
+  updateMainMetricsBadges(pageId);
 }
 
-function setDirection(dir) {
-  currentDirection = dir;
-      directionConfirmed = true;
-
-  // Update sub-item active states for whichever LOB is currently open
-  const idPrefix = currentLob === 'air' ? 'dir-sub-air-' : currentLob === 'road' ? 'dir-sub-road-' : 'dir-sub-';
-  document.getElementById(idPrefix + 'export')?.classList.toggle('active', dir === 'Export');
-  if (currentLob === 'road') {
-    document.getElementById(idPrefix + 'domestic')?.classList.toggle('active', dir === 'Domestic');
-  } else {
-    document.getElementById(idPrefix + 'import')?.classList.toggle('active', dir === 'Import');
-  }
-
-  // Capture the LOB icon badge's position BEFORE the accordion collapses -
-  // this is the actual transition that needed fixing: the icon (anchor/
-  // plane/truck) travels from its spot in the expanded row into its spot
-  // in the collapsed icon rail, instead of one disappearing while a
-  // separate one appears in the rail.
-  const lobForFlip = currentLob;
-  const sourceBadge = document.querySelector('#lob-row-' + lobForFlip + ' .lob-row-icon-badge');
-  const fromRect = sourceBadge ? sourceBadge.getBoundingClientRect() : null;
-
-  // Collapse the accordion, show the icon rail instead
-  const navZone = document.getElementById('lob-nav-zone');
-  if (navZone) navZone.classList.add('hidden-collapsed');
-  const rail = document.getElementById('lob-icon-rail');
-  if (rail) rail.classList.add('visible');
-
-  // Rail becomes display:flex immediately above (opacity fades in separately),
-  // so its layout is already measurable here even before the fade finishes
-  flipLobIconToRail(lobForFlip, fromRect);
-
-  // Fade the landing illustration out smoothly, then reveal the report page
-  // content once the fade completes, instead of an instant hard swap. The
-  // hero logo gets its own FLIP animation (clone, then animate from its
-  // on-screen position/size to the sidebar logo's position/size) so it
-  // visibly travels there instead of just vanishing while a separate small
-  // logo appears - the transition this was asked to fix.
-  const skPlaceholder = document.getElementById('sk-lob-placeholder');
-  const finishSwap = () => {
-    if (skPlaceholder) skPlaceholder.classList.remove('visible', 'fading-out');
-
-    const navScroll = document.getElementById('main-nav-scroll');
-    if (navScroll) navScroll.style.display = '';
-
-    const sysSec = document.getElementById('sys-section');
-    if (sysSec) sysSec.style.display = '';
-
-    document.querySelectorAll('.page').forEach(p => {
-      if (p.id !== 'sk-lob-placeholder') p.style.display = '';
-    });
-    showTopbarFilters();
-
-    refreshForDirection(dir);
-    updateTopbarLabel();
-
-    const summaryNav = document.getElementById('nav-summary');
-    if (summaryNav) setPage('summary', 'Summary', 'Summary', summaryNav);
-  };
-
-  if (skPlaceholder && skPlaceholder.classList.contains('visible')) {
-    skPlaceholder.classList.add('fading-out');
-    setTimeout(finishSwap, 420);
-  } else {
-    finishSwap();
-  }
-}
-
-// FLIP animation for the LOB icon badge itself (anchor/plane/truck) -
-// travels from its position in the expanded accordion row to its position
-// in the collapsed icon rail. fromRect is captured by the caller BEFORE
-// the accordion collapses, since the source element's layout changes (or
-// the row may become hidden) once hidden-collapsed is applied.
-function flipLobIconToRail(lob, fromRect) {
-  const target = document.getElementById('rail-' + lob);
-  if (!fromRect || !target || fromRect.width === 0) return;
-
-  const toRect = target.getBoundingClientRect();
-  if (toRect.width === 0) return;
-
-  const sourceBadge = document.querySelector('#lob-row-' + lob + ' .lob-row-icon-badge');
-  const clone = sourceBadge ? sourceBadge.cloneNode(true) : target.cloneNode(true);
-  clone.style.cssText = `position:fixed;top:${fromRect.top}px;left:${fromRect.left}px;width:${fromRect.width}px;height:${fromRect.height}px;z-index:9999;pointer-events:none;margin:0;border-radius:50%;background:rgba(255,255,255,.24);display:flex;align-items:center;justify-content:center;transition:top .4s cubic-bezier(.4,0,.2,1),left .4s cubic-bezier(.4,0,.2,1),width .4s cubic-bezier(.4,0,.2,1),height .4s cubic-bezier(.4,0,.2,1),border-radius .4s ease,background .4s ease`;
-  document.body.appendChild(clone);
-  if (sourceBadge) sourceBadge.style.visibility = 'hidden'; // hide the original immediately so only the traveling clone is visible, not both at once
-
-  void clone.offsetWidth;
-
-  const targetStyle = getComputedStyle(target);
-  clone.style.top = toRect.top + 'px';
-  clone.style.left = toRect.left + 'px';
-  clone.style.width = toRect.width + 'px';
-  clone.style.height = toRect.height + 'px';
-  clone.style.borderRadius = targetStyle.borderRadius;
-  clone.style.background = targetStyle.backgroundColor;
-
-  setTimeout(() => clone.remove(), 420);
-}
-
-// Clicking the rail's Sea icon re-expands the accordion so the user can switch direction
-// Clicking a rail icon now opens THAT LOB on the home screen. Every icon used to call
-// railExpand() directly, which only returns home with whichever LOB was already open -
-// so the truck icon never actually selected Road.
-function railSelect(lob) {
-  if (lob === 'gen') {
-    railExpand();
-    // General has no sub-menu, so toggleLobRow() never runs for it - mark
-    // its row active directly so it's visually clear this is the LOB that
-    // was open, same highlighted treatment every other row gets
-    document.querySelectorAll('.lob-row').forEach(r => r.classList.remove('active'));
-    document.getElementById('lob-row-gen')?.classList.add('active');
-    return;
-  }
-  railExpand();                                   // back to the home screen: restores the accordion, hides pages, shows the prompt, clears the direction
-  const row = document.getElementById('lob-row-' + lob);
-  if (row && !row.classList.contains('active')) {
-    toggleLobRow(lob);                                   // open the clicked LOB's row (it would COLLAPSE a row that is already open, hence the check)
-  } else {
-    currentLob = lob;                                    // that LOB's row is already open - just make sure it is the current one
-    updateRailActive();
-    updateTopbarLabel();
-  }
-}
-
-function railExpand() {
-  // Back on the landing/LOB-selection screen - no direction is selected any more,
-  // so drop it from the topbar subtitle until one is picked again
-  directionConfirmed = false;
-  updateTopbarLabel();
-  const navZone = document.getElementById('lob-nav-zone');
-  if (navZone) navZone.classList.remove('hidden-collapsed');
-  const rail = document.getElementById('lob-icon-rail');
-  if (rail) rail.classList.remove('visible');
-
-  // Restore visibility on the LOB icon badges - the flipLobIconToRail FLIP
-  // animation hides the original while its clone travels, so it needs
-  // resetting here or it'd stay invisible on return to this screen
-  document.querySelectorAll('.lob-row-icon-badge').forEach(b => { b.style.visibility = ''; });
-
-  // Hide pages and System section again to focus on LOB/direction selection
-  const navScroll = document.getElementById('main-nav-scroll');
-  if (navScroll) navScroll.style.display = 'none';
-  document.querySelectorAll('.page').forEach(p => {
-    if (p.id !== 'sk-lob-placeholder') p.style.display = 'none';
-  });
-  hideTopbarFilters();
-
-  // Show skeleton placeholder again, with a smooth fade-in instead of an instant pop
-  const skPlaceholder = document.getElementById('sk-lob-placeholder');
-  if (skPlaceholder) {
-    skPlaceholder.classList.add('visible', 'pre-fade');
-    requestAnimationFrame(() => requestAnimationFrame(() => skPlaceholder.classList.remove('pre-fade')));
-  }
-  const t = document.getElementById('sk-hint-title');
-  const s = document.getElementById('sk-hint-sub');
-  if (t) t.textContent = 'Select a direction to get started';
-  if (s) s.innerHTML = currentLob === 'road' ? 'Choose Export or Domestic<br>from the left panel' : 'Choose Export or Import<br>from the left panel';
-}
-
-function refreshForDirection(dir) {
-  allSRR = rawSRR.filter(r => (r.direction || '').toLowerCase() === dir.toLowerCase() && matchesCurrentLob(r));
-  applyRLS();
-  const activePage = document.querySelector('.nav-item.active');
-  const activePageId = activePage?.getAttribute('onclick')?.match(/setPage\('([^']+)'/)?.[1] || 'summary';
-  // keep the dates the user picked - only a page never set up gets the defaults
-  if (!pickerState['mp-from-' + activePageId]) initFilters(activePageId);
-  renderPage(activePageId);
-}
-
-// General has no Export/Import split at all - just a LOB match, no direction filter
-function refreshForGen() {
-  allSRR = rawSRR.filter(r => matchesCurrentLob(r));
-  applyRLS();
-  const activePage = document.querySelector('.nav-item.active');
-  const activePageId = activePage?.getAttribute('onclick')?.match(/setPage\('([^']+)'/)?.[1] || 'summary';
-  // keep the dates the user picked - only a page never set up gets the defaults
-  if (!pickerState['mp-from-' + activePageId]) initFilters(activePageId);
-  renderPage(activePageId);
-}
-
-// General's sidebar row is a single click straight to Summary, no Export/
-// Import sub-menu - mirrors setDirection()'s transition flow (icon FLIP,
-// accordion collapse, rail reveal, fade swap) but skips everything
-// direction-specific, since General has none.
-function selectGenLob() {
-  currentLob = 'gen';
-  currentDirection = null;
-  updateRailActive(); // immediate, so the rail highlight reflects General right away rather than waiting out the fade transition - General has no sub-menu, so this is the only visual confirmation of which LOB is open
-
-  const lobForFlip = 'gen';
-  const sourceBadge = document.querySelector('#lob-row-gen .lob-row-icon-badge');
-  const fromRect = sourceBadge ? sourceBadge.getBoundingClientRect() : null;
-
-  const navZone = document.getElementById('lob-nav-zone');
-  if (navZone) navZone.classList.add('hidden-collapsed');
-  const rail = document.getElementById('lob-icon-rail');
-  if (rail) rail.classList.add('visible');
-
-  flipLobIconToRail(lobForFlip, fromRect);
-
-  const skPlaceholder = document.getElementById('sk-lob-placeholder');
-  const finishSwap = () => {
-    if (skPlaceholder) skPlaceholder.classList.remove('visible', 'fading-out');
-
-    const navScroll = document.getElementById('main-nav-scroll');
-    if (navScroll) navScroll.style.display = '';
-
-    const sysSec = document.getElementById('sys-section');
-    if (sysSec) sysSec.style.display = '';
-
-    document.querySelectorAll('.page').forEach(p => {
-      if (p.id !== 'sk-lob-placeholder') p.style.display = '';
-    });
-    showTopbarFilters();
-
-    refreshForGen();
-    updateRailActive();
-    updateTopbarLabel();
-
-    const summaryNav = document.getElementById('nav-summary');
-    if (summaryNav) setPage('summary', 'Summary', 'Summary', summaryNav);
-  };
-
-  if (skPlaceholder && skPlaceholder.classList.contains('visible')) {
-    skPlaceholder.classList.add('fading-out');
-    setTimeout(finishSwap, 420);
-  } else {
-    finishSwap();
-  }
-}
-
-function updateDirCounts() {
-  // Job-count badges removed from all LOB Export/Import rows, per
-  // request - this function is now a no-op kept only so existing calls
-  // elsewhere in the code don't need to be tracked down and removed too
-}
-
-function updateTopbarLabel() {
-  const lobNames = {sea:'Sea Ops', air:'Air Ops', road:'Roadways', gen:'General', wh:'Warehousing'};
-  const label = document.getElementById('tb-direction-label') || document.querySelector('.tb-subtitle');
-  if (label) {
-    const base = (currentLob && lobNames[currentLob]) || 'Sea Ops';
-    // Show the direction only once the user has actually picked one - before that
-    // (landing screen) the default 'Export' used to be shown as if it were chosen.
-    // General has no direction at all (currentDirection === null).
-    label.textContent = (currentDirection && directionConfirmed) ? (base + ' · ' + currentDirection) : base;
-  }
-  // Sidebar header label. The topbar title block lives inside .tb-logo-wrap, which is
-  // display:none in this layout, so the sidebar is where the user actually sees which
-  // direction they picked (same placement/style as the Air Ops dashboard).
-  const sidebarDirLabel = document.getElementById('sidebar-direction-label');
-  if (sidebarDirLabel) {
-    const shortName = {sea:'Sea', air:'Air', road:'Road', wh:'Warehouse'}[currentLob];
-    sidebarDirLabel.textContent = (directionConfirmed && currentDirection && shortName) ? (shortName + ' ' + currentDirection) : '';
-  }
-}
-
-let currentDirection = 'Export'; // 'Export' or 'Import'
-let directionConfirmed = false; // true only once the user has actually picked a direction via setDirection() - keeps the topbar subtitle ('Sea Ops') free of a default direction on the landing screen, and stops the post-load auto-navigate from skipping the direction picker
  
 let allJPA = [];
 let rawJPA = [];
@@ -3110,16 +2990,16 @@ function autoRenderGoogleButton(tries) {
   const page = document.getElementById('signInPage');
   if (!page || getComputedStyle(page).display === 'none') return;
   if (window.google && google.accounts && google.accounts.id) {
-    if (document.getElementById('signinBtn')) handleAuth();
+    if (document.getElementById('signinBtn')) handleAuth(true);   // drawn by the page: keep a message such as "session has ended"
     return;
   }
   if (tries < 60) setTimeout(() => autoRenderGoogleButton(tries + 1), 250);
 }
 setTimeout(autoRenderGoogleButton, 0);
 
-function handleAuth() {
+function handleAuth(auto) {
   document.getElementById('signinLoading').style.display = 'block';
-  document.getElementById('signinError').style.display = 'none';
+  if (auto !== true) document.getElementById('signinError').style.display = 'none';
   setSigninBtnDisplay('none');
 
   google.accounts.id.initialize({
@@ -3128,7 +3008,7 @@ function handleAuth() {
       try {
         const parts = response.credential.split('.');
         const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
-        await verifyUser({ email: payload.email, name: payload.name, picture: payload.picture });
+        await verifyUser({ email: payload.email, name: payload.name, picture: payload.picture }, { credential: response.credential });
       } catch(e) {
         console.error('Auth error:', e);
         showSigninError('Sign-in failed. Please try again.');
@@ -3155,14 +3035,17 @@ function handleAuth() {
 async function verifyUser(info, opts) {
   opts = opts || {};
   try {
-    const email = (info.email || '').toLowerCase().trim();
-    const resp = await fetch(MONGO_API, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'findOne', collection: 'users', filter: { email, active: true } })
-    });
+    const resp = await sessionCall(opts.credential ? { credential: opts.credential } : { action: 'check' });
     const data = await resp.json();
-    const user = data.document;
+    if (resp.status === 401) {
+      clearSession();
+      autoRenderGoogleButton();
+      showSigninError(opts.credential ? 'Sign-in failed. Please try again.' : 'Please sign in again.');
+      return;
+    }
+    if (!resp.ok && resp.status !== 403) throw new Error('HTTP ' + resp.status);
+    const user = data.user;
+    const email = ((user && user.email) || info.email || '').toLowerCase().trim();   // the server's answer decides
 
     if (!user) {
       clearSession();
@@ -3216,6 +3099,22 @@ function showSigninError(msg) {
 // The signed-in user is remembered in this browser for 12 hours (or until they sign out),
 // so a reload no longer logs them out. On every load verifyUser() checks the account in the
 // database again: a user who was removed or made inactive is sent back to the sign-in page.
+// The API itself only answers a signed-in user: /api/session checks the Google sign-in and keeps
+// the proof in a cookie this page cannot read. This browser copy only holds the name to show.
+const SESSION_API = '/api/session';
+function sessionCall(body) {
+  return _rawFetch(SESSION_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: body.action === 'logout' });
+}
+// Any data call answered "sign-in required" while signed in: the session has ended, back to the sign-in page
+const _rawFetch = window.fetch.bind(window);
+window.fetch = async function (input, init) {
+  const resp = await _rawFetch(input, init);
+  if (resp.status === 401 && currentUser && typeof input === 'string' && input.startsWith('/api/mongo')) {
+    signOut();
+    showSigninError('Your session has ended. Please sign in again.');
+  }
+  return resp;
+};
 const SESSION_KEY = 'sar_usa_ops_session';
 function saveSession(info, keepExpiry) {
   try {
@@ -3290,9 +3189,14 @@ function sessionLeftMs() { const v = loadSession(); return v ? v.exp - Date.now(
 })();
 
 function signOut() {
+  viewAs = null; renderViewAsBanner();
   clearSession();
+  sessionCall({ action: 'logout' }).catch(() => {});
   try { google.accounts.id.disableAutoSelect(); } catch (e) {}
-  currentUser = null; currentRole = null; allSRR = [];
+  cmClose(); cmSel = null; dvComments = {}; Object.keys(cmDraft).forEach(k => delete cmDraft[k]);
+  currentUser = null; currentRole = null; allSRR = []; rawSRR = []; rawWIP = [];
+  closeDetailPanel(); showHome();
+  if (window.scanPendencies) window.scanPendencies();   // empties the bell
   document.getElementById('appShell').style.display = 'none';
   document.getElementById('signInPage').style.display = 'flex';
   document.getElementById('signinLoading').style.display = 'none';
@@ -3379,10 +3283,7 @@ function syncUniversalFilters(oldSuffix, newSuffix) {
 }
 
 function setPage(pageId, title, group, el) {
-  // Hide the landing illustration if it's still showing (e.g. a System item
-  // clicked directly from the home page, before any LOB/direction was picked)
-  const skPlaceholder = document.getElementById('sk-lob-placeholder');
-  if (skPlaceholder) skPlaceholder.classList.remove('visible', 'fading-out');
+  leaveHome();
 
   // Map USA page IDs to existing HTML div IDs
   const pageIdMap = {
@@ -3395,15 +3296,6 @@ function setPage(pageId, title, group, el) {
   // System section opens on hover only (it used to stay open after visiting a System page)
   const sysSection = document.querySelector('.sys-section');
   if (sysSection) sysSection.classList.remove('expanded');
-  // On the home screen (no Sea Export / Import picked yet) every page is hidden behind the
-  // home illustration, so a System page switched invisibly and looked unclickable: show it
-  if (group === 'System') {
-    const home = document.getElementById('sk-lob-placeholder');
-    const pg = document.getElementById('page-' + pageId);
-    if (pg && pg.style.display === 'none') pg.style.display = '';   // the .active class shows it
-    if (home) home.classList.remove('visible', 'fading-out');
-  }
-
   // Move active filter bar to topbar — restore previous one first
   const filterRow = document.getElementById('tb-filter-row');
   if (filterRow) {
@@ -3416,6 +3308,8 @@ function setPage(pageId, title, group, el) {
     }
     filterRow.innerHTML = '';
     const activeFilter = document.getElementById('filterbar-' + (pageIdMap[pageId] || pageId));
+    const refreshBtn = document.getElementById('tbRefreshBtn');
+    if (refreshBtn) refreshBtn.style.display = activeFilter ? '' : 'none';
     if (activeFilter) {
       activeFilter.dataset.pageId = pageId;
       activeFilter.dataset.divId = pageIdMap[pageId] || pageId;
@@ -3446,12 +3340,10 @@ function setPage(pageId, title, group, el) {
   const targetPage = document.getElementById('page-' + divId);
   targetPage.classList.add('active');
   setTimeout(moveNavGlide, 30); setTimeout(moveNavGlide, 420);
-  // Clear any stale inline display:none left over from hidePages()/railExpand(),
-  // which would otherwise override the .page.active CSS rule and keep it hidden
-  targetPage.style.display = '';
   document.getElementById('tbTitle').textContent = title;
   document.getElementById('tbGroup').textContent = group;
   if (pageId === 'admin') loadAdminPanel();
+  if (pageId === 'comments') { cmPageDraw(); dvcLoad(); }
   if (pageId === 'teams') renderTeams();
   if (pageId === 'usage') loadUsageAnalytics();
   if (pageId === 'feedback') loadFeedback();
@@ -4065,6 +3957,7 @@ window.addEventListener('resize', fitTableHeight);
 function getActivePage() { const p = document.querySelector('.page.active'); return p ? p.id.replace(/^page-/, '') : 'summary'; }
 
 function renderPage(pageId) {
+  drawLobButtons({ 'revenue-not-billed': 'unbilled-rev', 'cost-not-posted': 'unposted-cost' }[pageId] || pageId);
   // Every redraw rebuilds the table, so remember which rows were open and
   // reopen them afterwards (view switch, filters, refresh, coming back)
   const openRows = captureOpenRows(pageId);
@@ -4157,7 +4050,10 @@ function progressDone() {
 }
 
 // Friendly empty-table pictures
+function noLobPicked() { return msState['lob-' + lastFilterPageDivId] === null; }
 function emptyStateRow(kind, title, sub) {
+  // nothing to show because every LOB is off: say that, not "All clear!"
+  if (noLobPicked()) { kind = 'none'; title = 'No LOB selected'; sub = 'Click a LOB button at the top to see its jobs.'; }
   const sea = `<svg viewBox="0 0 160 70"><defs><clipPath id="esClip"><rect width="160" height="70"/></clipPath></defs>
     <g clip-path="url(#esClip)"><circle cx="128" cy="18" r="8" fill="#FDE68A" opacity=".8"/>
     <g class="es-ship"><rect x="66" y="30" width="7" height="8" fill="#E6EDF6"/><rect x="66" y="28.5" width="7" height="2" fill="#C8553D"/>
@@ -4176,6 +4072,7 @@ function emptyStateRow(kind, title, sub) {
 function showToast(text, sub) {
   const t = document.getElementById('uiToast');
   if (!t) return;
+  t.classList.remove('is-bell');   // normal toasts show the green tick
   document.getElementById('uiToastText').innerHTML = text + (sub ? ' <small>· ' + sub + '</small>' : '');
   t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
   clearTimeout(t._hide); t._hide = setTimeout(() => t.classList.remove('show'), 2600);
@@ -4245,7 +4142,7 @@ function summaryMotion() {
   // the month bars on the left grow each time a checkpoint is picked
   const orig = window.sumShowDetail;
   if (orig && !orig._grow) {
-    window.sumShowDetail = function (si) { orig(si); growBars(document.getElementById('sumDetailPanel')); };
+    window.sumShowDetail = function (si) { if (!document.getElementById('sumDetailPanel')) return; orig(si); growBars(document.getElementById('sumDetailPanel')); };
     window.sumShowDetail._grow = true;
   }
 }
@@ -4427,7 +4324,7 @@ function renderTotalJobs() {
     });
   });
 
-  if (!Object.keys(totalMap).length) h = emptyStateRow('sea', 'No jobs for this period', 'Try another month or clear some filters.');
+  if (!Object.keys(totalMap).length) h = emptyStateRow('plane', 'No jobs for this period', 'Try another month or clear some filters.');
   const tbody = document.getElementById('tbody-total-jobs'); if (tbody) tbody.innerHTML = h;
 }
 function renderOpenJobs() {
@@ -4836,6 +4733,7 @@ const DV_COLS_WIP_REVENUE = [
   { key:'etdEtaNew',         label:'ETD/ETA New',       date:true        },
   { key:'charge',            label:'Charge'                              },
   { key:'unbilledRevenue',   label:'Unbilled Revenue',  num:true         },
+  { key:'masterNo',            label:'Master No.'                          },
   { key:'lob',                label:'LOB'                                 },
   { key:'jobDate',            label:'Job Date',         date:true         },
   { key:'organization',      label:'Organization'                        },
@@ -4858,6 +4756,7 @@ const DV_COLS_WIP_COST = [
   { key:'etdEtaNew',         label:'ETD/ETA New',       date:true        },
   { key:'charge',            label:'Charge'                              },
   { key:'unpostedCost',      label:'Unposted Cost',     num:true         },
+  { key:'masterNo',            label:'Master No.'                          },
   { key:'lob',                label:'LOB'                                 },
   { key:'jobDate',            label:'Job Date',         date:true         },
   { key:'organization',      label:'Organization'                        },
@@ -4895,29 +4794,11 @@ function etdEtaColKey(row, view) {
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
 }
 
-function etdEtaMatchesDirection(r) {
-  const lobXI = (r.lobExportImport || '').toUpperCase();
-  // Explicit per-direction check instead of a binary ternary - Export/
-  // Import are the only directions this WIP data concept applies to.
-  // General (currentDirection === null) and Road Domestic (currentDirection
-  // === 'Domestic') have no Revenue Not Billed/Cost Not Posted equivalent,
-  // so they correctly match nothing here rather than silently falling into
-  // an 'Import' check that was never meant for them
-  // Matches the sheet's own "LOB (Export/Import)" column (lobExportImport),
-  // scoped to the open LOB section (currentLob) - without the section check,
-  // Air/Road pages either pulled in every LOB's rows or matched nothing
-  const seg = currentLob === 'air' ? 'AIR' : currentLob === 'road' ? 'ROAD' : currentLob === 'sea' ? 'SEA' : null;
-  if (!seg) return false;
-  if (currentDirection === 'Export') return lobXI === seg + ' EXPORT';
-  if (currentDirection === 'Import') return lobXI === seg + ' IMPORT';
-  return false;
-}
-
 function filterEtdEtaByDate(records, pageId) {
   const { from, to, view } = getDateRange(pageId);
   const q = selectedQuarter(pageId, view);
   return (records || []).filter(r => {
-    if (!etdEtaMatchesDirection(r)) return false;
+    if (!lobOf(r)) return false;
     if (rlsOwners && !rlsOwners.has(ownerKey(r.jobOwner))) return false;
     const d = r.etdEtaNew ? new Date(r.etdEtaNew) : null;
     return d && !isNaN(d) && d >= from && d <= to && (!q || quarterOf(d) === q);
@@ -4965,9 +4846,9 @@ function updateEtdCutoffTexts() {
   const ur = document.getElementById('kv-ur-rule'); if (ur) ur.textContent = 'Unbilled Revenue ≠ 0, ' + etdCutoffText('ur');
   const uc = document.getElementById('kv-uc-rule'); if (uc) uc.textContent = 'Unposted Cost ≠ 0, ' + etdCutoffText('uc');
   document.querySelectorAll('.nav-item[onclick*="\'revenue-not-billed\'"]').forEach(el =>
-    el.setAttribute('data-tooltip', 'Revenue not billed within 3 days of SOB - ' + etdCutoffText('ur')));
+    el.setAttribute('data-tooltip', 'Unbilled Revenue - ' + etdCutoffText('ur')));
   document.querySelectorAll('.nav-item[onclick*="\'cost-not-posted\'"]').forEach(el =>
-    el.setAttribute('data-tooltip', 'Cost not posted within 7 days of SOB - ' + etdCutoffText('uc')));
+    el.setAttribute('data-tooltip', 'Unposted Cost - ' + etdCutoffText('uc')));
 }
 
 // colSetName is the STRING ('DV_COLS_WIP_REVENUE'/'DV_COLS_WIP_COST') used
@@ -5177,11 +5058,11 @@ document.addEventListener('click', e => {
   }
 });
 
-// MBL Type and HBL Type filters both removed per request - this is now a
-// no-op, kept only because it's still called from many render functions
-// throughout the codebase (applyAdditionalFilters(applyDropdownFilters(...))
+// LOB buttons: empty set = all
 function applyAdditionalFilters(data, pageId) {
-  return data;
+  const lobs = msState['lob-' + pageId];
+  if (lobs === null) return [];
+  return lobs instanceof Set && lobs.size ? data.filter(r => lobs.has(lobOf(r))) : data;
 }
 // State: msState[filterId] = Set of selected values (empty Set = "All")
 const msState = {};
@@ -5270,7 +5151,7 @@ function toggleMsItem(id, value, isAll) {
   updateMsCheckboxes(id, dd, allVals);
 
   // Re-render just the report (table + scorecards) but suppress populateFilters
-  const pageId = id.replace(/^(zone|branch|owner)-/, '');
+  const pageId = id.replace(/^(lob|zone|branch|owner)-/, '');
   _suppressPopulateFilters = true;
   renderPage(pageId);
   _suppressPopulateFilters = false;
@@ -5317,7 +5198,7 @@ function updateMsUI(id) {
 
   // Update trigger label & active state
   const count = s instanceof Set ? s.size : 0;
-  const defaultLabels = { zone: 'All Zones', branch: 'All Branches', owner: 'All Owners' };
+  const defaultLabels = { lob: 'All LOBs', zone: 'All Zones', branch: 'All Branches', owner: 'All Owners' };
   const type = id.split('-')[0];
   if (isAll) {
     lbl.textContent = defaultLabels[type] || 'All';
@@ -5348,7 +5229,7 @@ function buildMsDropdown(id, items) {
   if (msState[id] === undefined) msState[id] = new Set();
 
   const type = id.split('-')[0];
-  const placeholders = { zone: 'Search zones…', branch: 'Search branches…', owner: 'Search owners…' };
+  const placeholders = { lob: 'Search LOBs…', zone: 'Search zones…', branch: 'Search branches…', owner: 'Search owners…' };
 
   dd.innerHTML = `
     <div class="ms-search-wrap">
@@ -5444,9 +5325,15 @@ function prepUsaRecords(rows) {
 
 // (showToast: the animated toast near the ripple code is used everywhere)
 
+// Top-bar Refresh: reloads data for the page whose filters are showing
+function refreshCurrentPage() {
+  const bar = document.querySelector('#tb-filter-row .filter-bar');
+  if (bar) refreshData(bar.id.replace('filterbar-', ''));
+}
+
 async function refreshData(pageId) {
-  const btn = document.querySelector('[onclick="refreshData(\''+pageId+'\')"]');
-  if (btn) btn.innerHTML = '<i class="ti ti-refresh" style="font-size:14px;animation:spin .7s linear infinite"></i>';
+  const btn = document.getElementById('tbRefreshBtn');
+  if (btn) btn.classList.add('spinning');
   progressStart();
   try {
     const resp = await fetch(BATCH_API + '?t=' + Date.now() + '&forceRefresh=1', { method:'GET', headers:{'Cache-Control':'no-cache, no-store'} });
@@ -5457,22 +5344,25 @@ async function refreshData(pageId) {
     updateRateLabel();
     rawJPA    = [];
     allUsers  = data.users      || [];
-    allSRR   = rawSRR.filter(r => !currentDirection || (r.direction||'').toLowerCase() === currentDirection.toLowerCase());
+    allSRR   = lobJobs(rawSRR);
     allJPA   = [];
     // ETD/ETA charge-line data (Unposted Cost/Unbilled Revenue) comes bundled
     // in the same batch response - no separate endpoint for USA (unlike ID/TH's /api/wip)
-    rawWIP = prepUsaRecords(data.etdEta || []);
+    rawWIP = chargeLines(data.etdEta);
     opsMapping = data.opsMapping || [];
     dataSyncAt = data.lastSyncAt || dataSyncAt;
+    applyMasterNo();
     applyRLS();
     updateMainMetricsBadges();  // other pages' sidebar badges (this page is drawn next)
     // keep the dates/filters the user picked - only the data is reloaded
     renderPage(pageId);
     markDataUpdated();
+    renderViewAsBanner();
+    if (window.bellRefreshed) window.bellRefreshed();
     showToast('Data refreshed', rawSRR.length.toLocaleString() + ' jobs');
   } catch(e) { console.error('Refresh error:', e); showToast('Refresh failed - showing the last loaded data. Try again in a minute.'); }
   finally {
-    if (btn) btn.innerHTML = '<i class="ti ti-refresh" style="font-size:13px"></i> Refresh';
+    if (btn) btn.classList.remove('spinning');
     progressDone();
   }
 }
@@ -5763,6 +5653,235 @@ const DV_COLS_JPA_ENRICHED = [
   { key:'preAlertSent',        label:'Pre-Alert Sent',   date:true },
 ];
 
+// ── SHIPMENT COMMENTS ─────────────────────────────────────────
+// One comment per shipment, shared by all users and all reports. Collection shipment_comments:
+// { _id: shipment no, comment, byName, byEmail, updatedAt, history }. Second column of every detailed view.
+const DV_COL_COMMENT = { key:'_comment', label:'Comment', comment:true };
+const DVC_MAX = 500;
+let dvComments = {};      // shipment no -> saved document
+const dvcUnsaved = {};    // shipment no -> { text, base, status:'saving'|'failed'|'conflict' }
+let dvcEditing = null;    // { ship, td, ta, base }
+const dvShip = r => String(r.shipmentId || r.shipmentNo || '').trim();
+const dvVal  = (r, c) => c.comment ? ((dvComments[dvShip(r)] || {}).comment || '') : r[c.key];
+
+async function dvcApi(body) {
+  const r = await fetch(MONGO_API, { method: 'POST', keepalive: body.action === 'updateOne', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ collection: 'shipment_comments' }, body)) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'HTTP ' + r.status);
+  return d;
+}
+async function dvcLoad() {
+  try {
+    const docs = (await dvcApi({ action: 'find', filter: {}, limit: 100000 })).documents || [];
+    const old = dvComments; dvComments = {};
+    docs.forEach(d => { dvComments[d._id] = d; });
+    const changed = new Set([...Object.keys(old), ...Object.keys(dvComments)].filter(k => (old[k] || {}).updatedAt !== (dvComments[k] || {}).updatedAt));
+    dvcRepaint(changed); cmRedraw();
+  } catch (e) {
+    if (currentUser) showToast('Comments could not be loaded', 'Close and reopen the list to try again.');
+  }
+}
+function dvcRepaint(ships) {
+  if (!ships.size) return;
+  document.querySelectorAll('#dvTbody td.dvc').forEach(td => {
+    if (ships.has(td.dataset.ship) && !(dvcEditing && dvcEditing.td === td)) td.innerHTML = dvcCell(td.dataset.ship);
+  });
+}
+// Comments are typed by people: always escaped, never treated as HTML
+function dvcCell(ship) {
+  if (!ship) return '<span style="color:#cbd5e1">—</span>';
+  const u = dvcUnsaved[ship], d = dvComments[ship], text = u ? u.text : (d && d.comment) || '', n = cmHistory(ship).length;
+  let note = '';
+  if (u) note = u.status === 'saving' ? '<span class="dvc-by">Saving…</span>'
+    : u.status === 'conflict' ? `<span class="dvc-by err">Not saved: ${d && d.comment ? esc(d.byName || 'someone') + ' changed it to “' + esc(d.comment) + '”' : 'someone else removed it'}. Click to review.</span>`
+    : '<span class="dvc-by err">Not saved. Click to try again.</span>';
+  else if (text) note = `<span class="dvc-by">${esc(d.byName || d.byEmail || '')} · ${esc(formatDvDate(d.updatedAt) || '')}</span>`;
+  return `<button type="button" class="dvc-view" title="${text ? 'Edit comment' : 'Add a comment'}"><span class="dvc-text">${text ? esc(text) : '<span class="dvc-add">' + (u ? '(empty)' : 'Add comment') + '</span>'}${note}</span><i class="ti ti-pencil"></i></button>${n ? `<button type="button" class="dvc-hist" data-ship="${esc(ship)}"><i class="ti ti-history"></i>History (${n})</button>` : ''}`;
+}
+function dvcEdit(td) {
+  const ship = td.dataset.ship, u = dvcUnsaved[ship], d = dvComments[ship];
+  if (!ship || (u && u.status === 'saving')) return;
+  // After a conflict the other person's comment has been shown, so saving again may replace it
+  const base = u && u.status !== 'conflict' ? u.base : (d ? d.updatedAt : null);
+  td.innerHTML = `<div class="dvc-edit"><textarea maxlength="${DVC_MAX}" aria-label="Comment for ${esc(ship)}" placeholder="Write a comment…"></textarea><div class="dvc-btns"><span>Enter to save · Esc to cancel</span><button type="button" data-dvc="cancel">Cancel</button><button type="button" class="dvc-save" data-dvc="save">Save</button></div></div>`;
+  const ta = td.querySelector('textarea');
+  ta.value = u ? u.text : (d && d.comment) || '';
+  dvcEditing = { ship, td, ta, base };
+  ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+}
+function dvcClose(save) {
+  const e = dvcEditing; if (!e) return;
+  dvcEditing = null;
+  const text = e.ta.value.trim(), saved = (dvComments[e.ship] || {}).comment || '';
+  if (!save || text === saved) delete dvcUnsaved[e.ship];
+  else dvcSave(e.ship, text, e.base);
+  if (e.td.isConnected) e.td.innerHTML = dvcCell(e.ship);
+  dvcRepaint(new Set([e.ship]));
+}
+async function dvcSave(ship, text, base) {
+  const u = dvcUnsaved[ship] = { text, base, status: 'saving' };
+  const doc = { comment: text, byName: currentUser.name || currentUser.email, byEmail: currentUser.email, updatedAt: new Date().toISOString() };
+  try {
+    // Only replaces the version this user was looking at. If someone changed it meanwhile nothing
+    // matches, and the insert that follows is refused because the shipment already has a comment.
+    const w = cmUpdate(ship, doc);
+    await dvcApi({ action: 'updateOne', filter: { _id: ship, updatedAt: base }, update: w.update });
+    dvComments[ship] = w.saved;
+    delete dvcUnsaved[ship];
+  } catch (err) {
+    u.status = 'failed';
+    if (/E11000/.test(err.message)) {
+      try {
+        const now = (await dvcApi({ action: 'findOne', filter: { _id: ship } })).document;
+        if (now) dvComments[ship] = now;
+        // Same text there already: our own save went through and only its answer was lost
+        if (now && now.comment === text) delete dvcUnsaved[ship]; else u.status = 'conflict';
+      } catch (e) {}
+    }
+    if (dvcUnsaved[ship]) showToast('Comment not saved', esc(ship) + ': your text is kept, click it to try again.');
+  }
+  dvcRepaint(new Set([ship]));
+}
+// ── COMMENTS SECTION AND HISTORY ─────────────────────────────
+// Every saved version is also added to the document's history: [{ text, byName, byEmail, at }], oldest
+// first, in the same write, so the two cannot differ. An empty text means the comment was removed.
+// Comments saved before the history existed count as their own first version.
+function cmMissing(d) { return d && d.comment && !(d.history || []).some(h => h.at === d.updatedAt) ? [{ text: d.comment, byName: d.byName || '', byEmail: d.byEmail || '', at: d.updatedAt }] : []; }
+function cmHistory(ship) { const d = dvComments[ship]; return d ? [...(d.history || []), ...cmMissing(d)] : []; }
+function cmUpdate(ship, doc) {
+  const add = [...cmMissing(dvComments[ship]), { text: doc.comment, byName: doc.byName, byEmail: doc.byEmail, at: doc.updatedAt }];
+  return { update: { $set: doc, $push: { history: { $each: add } } }, saved: Object.assign({ _id: ship }, doc, { history: [...((dvComments[ship] || {}).history || []), ...add] }) };
+}
+function cmTime(v) {
+  const d = new Date(v);
+  return isNaN(d) ? '' : d.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+}
+let cmSel = null;        // shipment open on the Comments page
+const cmDraft = {}, cmBusy = {}, cmError = {};   // by shipment no
+// Only shipments this person can see. Those no longer in the data are shown to roles that see all jobs.
+function cmJobs() { const m = new Map(); allSRR.forEach(r => m.set(dvShip(r), r)); return m; }
+function cmVisible(jobs) {
+  const all = SEE_ALL_DATA_ROLES.includes(shownRole()), known = all ? new Set(rawSRR.map(dvShip)) : null;
+  return Object.keys(dvComments).filter(s => cmHistory(s).length && (jobs.has(s) || (all && !known.has(s))));
+}
+function cmPageDraw() {
+  const list = document.getElementById('cmList');
+  if (!list || !document.getElementById('page-comments').classList.contains('active')) return;
+  const jobs = cmJobs(), q = document.getElementById('cmFind').value.trim().toLowerCase(), mine = cmVisible(jobs);
+  const has = s => String(s || '').toLowerCase().includes(q);
+  const found = mine.filter(s => !q || has(s) || has((jobs.get(s) || {}).jobOwner) || cmHistory(s).some(h => has(h.text) || has(h.byName)))
+    .sort((a, b) => String(dvComments[b].updatedAt).localeCompare(String(dvComments[a].updatedAt)));
+  const row = (s, inner) => `<button type="button" class="cm-row" data-ship="${esc(s)}" aria-current="${s === cmSel}">${inner}</button>`;
+  let html = '';
+  if (found.length) {
+    html += `<div class="cm-sub">${found.length.toLocaleString()} shipment${found.length === 1 ? '' : 's'} with comments${found.length > 200 ? ', latest 200 shown' : ''}</div>` + found.slice(0, 200).map(s => {
+      const d = dvComments[s], n = cmHistory(s).length;
+      return row(s, `<span class="cm-when">${esc(formatDvDate(d.updatedAt) || '')}</span><b>${esc(s)}</b><span class="cm-last">${d.comment ? esc(d.comment) : '<span class="cm-gone">Comment removed</span>'}</span><span class="cm-who">${esc(d.byName || d.byEmail || '')}${n > 1 ? ' · ' + n + ' in history' : ''}</span>`);
+    }).join('');
+  }
+  // Searching a shipment number also finds shipments without a comment, to add the first one
+  if (q.length >= 3) {
+    const have = new Set(mine), fresh = [...jobs.keys()].filter(s => s && !have.has(s) && has(s));
+    if (fresh.length) html += `<div class="cm-sub">No comments yet${fresh.length > 20 ? ' (first 20 of ' + fresh.length.toLocaleString() + ')' : ''}</div>` +
+      fresh.slice(0, 20).map(s => row(s, `<b>${esc(s)}</b><span class="cm-who">${esc(cmFacts(jobs.get(s)))}</span>`)).join('');
+  }
+  list.innerHTML = html || `<div class="cm-none">${!rawSRR.length ? 'Loading shipments…' : q ? 'Nothing matches. To comment on a shipment, type at least 3 characters of its number.' : 'No comments yet. Search a shipment number above to add the first one.'}</div>`;
+  if (cmSel && !jobs.has(cmSel) && !mine.includes(cmSel)) cmSel = null;
+  cmThread(document.getElementById('cmThread'), cmSel, jobs);
+}
+function cmFacts(r) { return r ? [lobOf(r), r.branch || r.location, r.jobOwner, r.etdEtaNew || r.etd ? 'ETD/ETA ' + formatDvDate(r.etdEtaNew || r.etd) : ''].filter(Boolean).join(' · ') : 'Not in the current data'; }
+// Draws one shipment's comments. The text box is kept while the same shipment stays open.
+function cmThread(el, ship, jobs) {
+  if (!ship) { el.dataset.ship = ''; el.innerHTML = '<div class="cm-none">Choose a shipment to see its comments, or search a shipment number to add one.</div>'; return; }
+  if (el.dataset.ship !== ship) {
+    el.dataset.ship = ship;
+    el.innerHTML = `<div class="cm-head"><b>${esc(ship)}</b><span>${esc(cmFacts((jobs || cmJobs()).get(ship)))}</span></div>
+      <div class="cm-new"><textarea maxlength="${DVC_MAX}" aria-label="New comment for ${esc(ship)}" placeholder="Write a comment…"></textarea><div><span></span><button type="button">Add comment</button></div></div><div class="cm-hist"></div>`;
+    el.querySelector('textarea').value = cmDraft[ship] || '';
+  }
+  cmButton(el);
+  const h = cmHistory(ship).reverse();
+  el.querySelector('.cm-hist').innerHTML = h.length ? '<h4>History</h4>' + h.map((x, i) =>
+    `<div class="cm-item${i ? '' : ' now'}"><small><b>${esc(x.byName || x.byEmail || 'Unknown')}</b> · ${esc(cmTime(x.at))}${!i && x.text ? ' · <i>Current</i>' : ''}</small><p>${x.text ? esc(x.text) : '<span class="cm-gone">Comment removed</span>'}</p></div>`).join('')
+    : '<div class="cm-none">No comments on this shipment yet.</div>';
+}
+function cmButton(el) {
+  const s = el.dataset.ship, ta = el.querySelector('textarea'), note = el.querySelector('.cm-new span'), b = el.querySelector('.cm-new button');
+  b.disabled = !!cmBusy[s] || !ta.value.trim(); ta.readOnly = !!cmBusy[s];
+  note.className = cmError[s] ? 'err' : '';
+  note.textContent = cmBusy[s] ? 'Saving…' : cmError[s] || 'Enter to save, Shift+Enter for a new line';
+}
+function cmRedraw() {
+  cmPageDraw();
+  const box = document.querySelector('#cmOverlay.open .cm-thread');
+  if (box) cmThread(box, box.dataset.ship);
+}
+async function cmAdd(el) {
+  const ship = el.dataset.ship, ta = el.querySelector('textarea'), text = ta.value.trim();
+  if (!ship || !text || cmBusy[ship] || !currentUser) return;
+  cmBusy[ship] = true; delete cmError[ship]; cmButton(el);
+  const doc = { comment: text, byName: currentUser.name || currentUser.email, byEmail: currentUser.email, updatedAt: new Date().toISOString() };
+  const send = () => { const u = cmUpdate(ship, doc); return dvcApi({ action: 'updateOne', filter: { _id: ship }, update: u.update }).then(() => u.saved); };
+  let ok = false;
+  try {
+    // Two first comments at the same moment: the second is refused once, then added after the first
+    try { dvComments[ship] = await send(); } catch (e) { if (!/E11000/.test(e.message)) throw e; dvComments[ship] = await send(); }
+    ok = true;
+  } catch (e) {}
+  // The latest from the database: what others added meanwhile, or our own save when only its answer was lost
+  try {
+    const now = (await dvcApi({ action: 'findOne', filter: { _id: ship } })).document;
+    if (now) { dvComments[ship] = now; ok = ok || (now.history || []).some(h => h.at === doc.updatedAt && h.byEmail === doc.byEmail); }
+  } catch (e) {}
+  delete cmBusy[ship];
+  if (ok) {
+    delete cmDraft[ship];
+    document.querySelectorAll('.cm-thread').forEach(t => { if (t.dataset.ship === ship && t.querySelector('textarea')) t.querySelector('textarea').value = ''; });
+  } else cmError[ship] = 'Not saved. Your text is kept, please try again.';
+  dvcRepaint(new Set([ship])); cmRedraw();
+}
+function cmOpen(ship) {
+  document.getElementById('cmOverlay').classList.add('open');
+  const box = document.querySelector('#cmOverlay .cm-thread');
+  box.dataset.ship = ''; cmThread(box, ship);
+  box.querySelector('textarea').focus();
+}
+function cmClose() { document.getElementById('cmOverlay').classList.remove('open'); }
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('cmList').addEventListener('click', e => {
+    const r = e.target.closest('.cm-row'); if (!r) return;
+    cmSel = r.dataset.ship; cmPageDraw();
+    document.querySelector('#cmThread textarea').focus();
+  });
+  document.querySelectorAll('.cm-thread').forEach(el => {
+    el.addEventListener('input', () => { cmDraft[el.dataset.ship] = el.querySelector('textarea').value; delete cmError[el.dataset.ship]; cmButton(el); });
+    el.addEventListener('keydown', e => { if (e.target.matches('textarea') && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); cmAdd(el); } });
+    el.addEventListener('click', e => { if (e.target.closest('.cm-new button')) cmAdd(el); });
+  });
+});
+// Escape closes the history only, not the detailed view behind it
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('#cmOverlay.open')) { e.stopPropagation(); cmClose(); } }, true);
+// Other people's comments appear while the page is open
+setInterval(() => { if (currentUser && !document.hidden && document.querySelector('#page-comments.active,#cmOverlay.open')) dvcLoad(); }, 60000);
+(function () {
+  const body = document.getElementById('dvTbody');
+  body.addEventListener('mousedown', e => { if (e.target.closest('[data-dvc]')) e.preventDefault(); });  // keep focus: no save on blur
+  body.addEventListener('click', e => {
+    const b = e.target.closest('[data-dvc]'), v = e.target.closest('.dvc-view'), h = e.target.closest('.dvc-hist');
+    if (h) cmOpen(h.dataset.ship);
+    else if (b) dvcClose(b.dataset.dvc === 'save'); else if (v) dvcEdit(v.closest('td'));
+  });
+  body.addEventListener('keydown', e => {
+    if (!dvcEditing || e.target !== dvcEditing.ta || e.isComposing) return;
+    if (e.key === 'Escape') { e.stopPropagation(); dvcClose(false); }
+    else if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); dvcClose(true); }
+  });
+  // Clicking elsewhere saves, as in a spreadsheet. Switching to another window or tab does not.
+  body.addEventListener('focusout', e => {
+    if (dvcEditing && e.target === dvcEditing.ta && document.activeElement !== e.target && !e.target.parentNode.contains(e.relatedTarget)) dvcClose(true);
+  });
+})();
+
 // State
 let dvAllRecords  = [];
 let dvTabRecords  = [];
@@ -5813,6 +5932,7 @@ function formatDvDate(v) {
 }
 
 function formatDvCell(r, c) {
+  if (c.comment) return dvcCell(dvShip(r));
   const v = c.calc ? c.calc(r) : r[c.key];
   const empty = v === null || v === undefined || v === '';
   if (c.flag) {
@@ -5882,6 +6002,9 @@ function openDrill(records, title, sub, colSet) {
   } else {
     dvCols = colSet || ((records[0] && records[0].chargeType !== undefined) ? DV_COLS_WIP : DV_COLS_SRR);
   }
+
+  dvCols = [dvCols[0], DV_COL_COMMENT, ...dvCols.slice(1)];  // right after the shipment number
+  dvcLoad();
 
   dvAllRecords = records;
   dvSort = { key: null, dir: 1 };
@@ -5990,7 +6113,7 @@ function applyDvAll() {
       const sel = dvColFilters[c.key];
       if (sel === null) return false;               // none checked → hide row
       if (!(sel instanceof Set) || sel.size === 0) continue;  // All → no filter
-      let rv = r[c.key];
+      let rv = dvVal(r, c);
       const display = (rv === null || rv === undefined || rv === '') ? '(blank)'
         : c.date ? (formatDvDate(rv) || '(blank)')
         : String(rv);
@@ -6004,8 +6127,8 @@ function applyDvAll() {
     const k = dvSort.key;
     const sortCol = dvCols.find(c => c.key === k);
     dvFiltered.sort((a, b) => {
-      let av = sortCol && sortCol.calc ? sortCol.calc(a) : a[k];
-      let bv = sortCol && sortCol.calc ? sortCol.calc(b) : b[k];
+      let av = sortCol && sortCol.calc ? sortCol.calc(a) : dvVal(a, sortCol || { key: k });
+      let bv = sortCol && sortCol.calc ? sortCol.calc(b) : dvVal(b, sortCol || { key: k });
       if (av == null) av = ''; if (bv == null) bv = '';
       if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dvSort.dir;
       return String(av).localeCompare(String(bv)) * dvSort.dir;
@@ -6080,7 +6203,7 @@ function _dvRefilter() {
       const sel = dvColFilters[c.key];
       if (sel === null) return false;
       if (!sel || sel.size === 0) continue;
-      let rv = r[c.key];
+      let rv = dvVal(r, c);
       const display = (rv === null || rv === undefined || rv === '') ? '(blank)'
         : c.date ? (formatDvDate(rv) || '(blank)') : String(rv);
       if (!sel.has(display)) return false;
@@ -6088,9 +6211,9 @@ function _dvRefilter() {
     return true;
   });
   if (dvSort.key) {
-    const k = dvSort.key;
+    const k = dvSort.key, sc = dvCols.find(c => c.key === k) || { key: k };
     dvFiltered.sort((a, b) => {
-      let av = a[k] ?? '', bv = b[k] ?? '';
+      let av = dvVal(a, sc) ?? '', bv = dvVal(b, sc) ?? '';
       if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dvSort.dir;
       return String(av).localeCompare(String(bv)) * dvSort.dir;
     });
@@ -6177,7 +6300,7 @@ function populateDvFilter(key, dd) {
   if (!c) return;
   const valSet = new Set();
   dvTabRecords.forEach(r => {
-    let v = r[key];
+    let v = dvVal(r, c);
     const disp = (v === null || v === undefined || v === '') ? '(blank)'
       : c.date ? (formatDvDate(v) || '(blank)') : String(v);
     valSet.add(disp);
@@ -6197,13 +6320,14 @@ function populateDvFilter(key, dd) {
         <input type="checkbox" ${isAll ? 'checked' : ''} onchange="dvFilterAll('${key}')"> All
       </label>
       ${allVals.map(v => {
-        // dataVal: safe for a double-quoted HTML attribute (only " needs escaping)
-        const dataVal = v.replace(/"/g, '&quot;');
-        // jsVal: safe for embedding inside a single-quoted JS string literal
-        const jsVal = v.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        // dataVal: safe for a double-quoted HTML attribute
+        const dataVal = v.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+        // jsVal: safe inside a single-quoted JS string literal that itself sits in a
+        // double-quoted onchange="" attribute - so " must become &quot; too (it broke the filter)
+        const jsVal = v.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, '\\n').replace(/&/g, '&amp;').replace(/"/g, '&quot;');
         const checked = isAll || (sel instanceof Set && sel.has(v));
         return `<label class="dv-col-dd-item" data-val="${dataVal}">
-          <input type="checkbox" ${checked ? 'checked' : ''} onchange="dvFilterToggle(event,'${key}','${jsVal}')"> ${v}
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="dvFilterToggle(event,'${key}','${jsVal}')"> ${esc(v)}
         </label>`;
       }).join('')}
       <div class="dv-col-dd-empty">No matches</div>
@@ -6253,7 +6377,8 @@ function renderDvBody() {
     return `<tr>${dvCols.map(c => {
       const align = (c.num || c.pct) ? 'text-align:right;' : '';
       const styleAttr = (align || extraBorder) ? ` style="${align}${extraBorder}"` : '';
-      return `<td${styleAttr}>${formatDvCell(r, c)}</td>`;
+      const cAttr = c.comment ? ` class="dvc" data-ship="${esc(dvShip(r))}"` : '';
+      return `<td${cAttr}${styleAttr}>${formatDvCell(r, c)}</td>`;
     }).join('')}</tr>`;
   }).join('');
 }
@@ -6303,6 +6428,23 @@ function closeDrillBtn() {
 }
 
 // ── LOAD DATA ────────────────────────────────────────────────
+// Unbilled Revenue / Unposted Cost list ETD/ETA charge lines, which don't carry
+// the Master No. - copy it from the job's own row (JPA) by job number. A value
+// already on the line wins; a job with several masters shows them all.
+function applyMasterNo() {
+  const jobKey = r => String(r.shipmentId || '').trim().toUpperCase();
+  const byJob = {};
+  (rawSRR || []).forEach(r => {
+    const no = String(r.masterNo ?? '').trim();
+    if (jobKey(r) && no) (byJob[jobKey(r)] = byJob[jobKey(r)] || new Set()).add(no);
+  });
+  (rawWIP || []).forEach(r => {
+    if (String(r.masterNo ?? '').trim()) return;
+    const nos = byJob[jobKey(r)];
+    if (nos) r.masterNo = [...nos].join(', ');
+  });
+}
+
 async function loadData() {
   progressStart();
   try {
@@ -6337,8 +6479,9 @@ async function loadData() {
           const s2 = r2.headers.get('X-Cache');
           if (s2 === 'HIT' && Array.isArray(d2.records)) {
             // Full cache ready — update data, re-render only the currently visible page
-            rawSRR = d2.records || []; rawJPA = []; opsMapping = d2.opsMapping || opsMapping; dataSyncAt = d2.lastSyncAt || dataSyncAt;
-            allSRR = rawSRR.filter(r => (!currentDirection || (r.direction||'').toLowerCase() === currentDirection.toLowerCase()) && matchesCurrentLob(r)); allJPA = [...rawJPA];
+            rawSRR = prepUsaRecords(d2.records || []); rawJPA = []; opsMapping = d2.opsMapping || opsMapping; dataSyncAt = d2.lastSyncAt || dataSyncAt;
+            allSRR = lobJobs(rawSRR); allJPA = [...rawJPA];
+            rawWIP = chargeLines(d2.etdEta); applyMasterNo();
             applyRLS();
             updateMainMetricsBadges(getActivePage());  // other pages first, then the visible page (shading + open rows kept)
             try { renderPage(getActivePage()); } catch(e) {}
@@ -6349,15 +6492,15 @@ async function loadData() {
             console.log('[loadData] Still building — retrying in 30s');
             setTimeout(async () => {
               const r3 = await fetch(BATCH_API + '?t=' + Date.now(), {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache, no-store' },
-                body: JSON.stringify({})
+                method: 'GET',
+                headers: { 'Cache-Control': 'no-cache, no-store' }
               });
               if (!r3.ok) return;
               const d3 = await r3.json();
               if (!Array.isArray(d3.records)) return;  // keep what is on screen
-              rawSRR = d3.records || []; rawJPA = []; opsMapping = d3.opsMapping || opsMapping; dataSyncAt = d3.lastSyncAt || dataSyncAt;
-              allSRR = rawSRR.filter(r => (!currentDirection || (r.direction||'').toLowerCase() === currentDirection.toLowerCase()) && matchesCurrentLob(r)); allJPA = [...rawJPA];
+              rawSRR = prepUsaRecords(d3.records || []); rawJPA = []; opsMapping = d3.opsMapping || opsMapping; dataSyncAt = d3.lastSyncAt || dataSyncAt;
+              allSRR = lobJobs(rawSRR); allJPA = [...rawJPA];
+              rawWIP = chargeLines(d3.etdEta); applyMasterNo();
               applyRLS();
               updateMainMetricsBadges(getActivePage());
               try { renderPage(getActivePage()); } catch(e) {}
@@ -6371,19 +6514,18 @@ async function loadData() {
     rawSRR     = prepUsaRecords(data.records || []);
     rawJPA     = [];
     allUsers   = data.users      || [];
-    // Filter by current direction - General (currentLob === 'gen') has no
-    // direction, currentDirection is null for it, so skip the direction check
-    allSRR = rawSRR.filter(r => (!currentDirection || (r.direction || '').toLowerCase() === currentDirection.toLowerCase()) && matchesCurrentLob(r));
+    allSRR = lobJobs(rawSRR);   // every LOB - the LOB buttons narrow them on the page
     allJPA = [...rawJPA];
     // ETD/ETA charge-line data (Unposted Cost/Unbilled Revenue) comes bundled
     // in the same batch response - no separate endpoint for USA (unlike ID/TH's /api/wip)
-    rawWIP = prepUsaRecords(data.etdEta || []);
+    rawWIP = chargeLines(data.etdEta);
     opsMapping = data.opsMapping || [];
     dataSyncAt = data.lastSyncAt || dataSyncAt;
+    applyMasterNo();
     console.log('[loadData] ETD/ETA records:', rawWIP.length);
     applyRLS();
     setTimeout(updateMainMetricsBadges, 500);
-    setTimeout(markDataUpdated, 500);
+    setTimeout(() => { markDataUpdated(); if (window.bellRefreshed) window.bellRefreshed(); }, 500);
     setTimeout(convertAllSelects, 600);
 
     const ALL_REPORT_PAGES = ['job-unlinked','ol-delay','open-jobs','low-profit','total-jobs','unbilled-rev','unposted-cost','inv-delay','ams','hbl-not-released','mbl-not-released','pre-alert-delay','si-not-submitted','vendor-payment-delay','sob-blank','mbl-type-blank','hbl-type-blank','mbl-col-hbl-pre','mbl-col-hbl-col','mbl-pre-hbl-pre','mbl-pre-hbl-col','perf-ol','perf-hbl','perf-mbl','perf-prealert','perf-inv','perf-si','perf-vendor-payment','summary'];
@@ -6396,19 +6538,10 @@ async function loadData() {
     renderSummary();
     _renderedPages = { summary: true };
 
-    // Only auto-navigate to summary if LOB+direction already selected.
-    // The landing screen is clickable while data is still loading: clicking a LOB
-    // row sets currentLob BEFORE any direction is chosen, so checking currentLob
-    // alone sent the user straight into the data the moment loading finished.
-    // directionConfirmed is true only after setDirection() has run; otherwise stay
-    // on the LOB/direction selection screen.
-    // (General has no direction by design - selectGenLob() goes straight to Summary,
-    // so it is allowed through.)
-    if (currentLob && ['sea','air','road','gen'].includes(currentLob) && (directionConfirmed || currentLob === 'gen')) {
-      setPage('summary', 'Summary', 'Summary', document.querySelector('#sec-summary-body .nav-item'));
-    } else {
-      document.querySelectorAll('.page').forEach(p => { p.style.display = 'none'; p.classList.remove('active'); });
-    }
+    // A report already opened from the sidebar while loading stays open
+    const opened = document.querySelector('.page.active');
+    if (opened) renderPage(getActivePage()); else openSummary();
+    updateLobLabel('summary');
     logUsage('login');
 
     // Record when data was last loaded
@@ -6700,14 +6833,18 @@ function hideLogoutWarning() {
 
 function extendSession() {
   hideLogoutWarning();
-  if (currentUser) saveSession(currentUser);  // a fresh 12 hours
+  if (currentUser) {
+    saveSession(currentUser);  // a fresh 12 hours
+    sessionCall({ action: 'extend' }).catch(() => {});
+  }
   startSessionTimer();
 }
 
 // ── RLS ──────────────────────────────────────────────────────
 function applyRLS() {
-  const isAdmin = ADMIN_ROLES.includes(currentRole);
-  const canSeeTeamPages = !NO_TEAM_PAGES_ROLES.includes(currentRole);
+  const role = shownRole();
+  const isAdmin = ADMIN_ROLES.includes(role);
+  const canSeeTeamPages = !NO_TEAM_PAGES_ROLES.includes(role);
 
   // Nav visibility, by role: Admin Panel is Admin-only; Usage Analytics and
   // Teams are hidden from Job Owner / Doc User; Tickets is open to every role
@@ -6716,33 +6853,26 @@ function applyRLS() {
   document.getElementById('sys-usage').style.display  = canSeeTeamPages ? 'flex' : 'none';
   document.getElementById('sys-feedback').style.display = 'flex';
 
-  // Data scoping — Admin is the only bypass. Every other role is scoped
-  // purely by name + reporting-to position in allUsers, ignoring the
-  // role/persona label entirely.
-  // General (currentLob === 'gen') has no direction at all - its records
-  // carry no direction field, and currentDirection is null for it, so the
-  // direction check must be skipped entirely rather than calling
-  // .toLowerCase() on null, which would throw and silently abort the rest
-  // of the selection flow (including the setPage('summary',...) call that
-  // actually shows the page)
-  const dirMatches = r => !currentDirection || (r.direction||'').toLowerCase() === currentDirection.toLowerCase();
-
-  // Admin, Strategy, Management, HR, Finance and Ops Head see every job.
-  // Every other role sees its own jobs plus everyone reporting to it, from
-  // the Ops Mapping tab (and Reporting Manager in the Admin Panel).
-  if (SEE_ALL_DATA_ROLES.includes(currentRole)) {
+  // Data scoping — Admin, Strategy, Management, HR, Finance and Ops Head see
+  // every job. Every other role sees its own jobs plus everyone reporting to
+  // it, from the Ops Mapping tab (and Reporting Manager in the Admin Panel).
+  if (SEE_ALL_DATA_ROLES.includes(role)) {
     rlsOwners = null;
-    allSRR = rawSRR.filter(r => dirMatches(r) && matchesCurrentLob(r));
+    allSRR = lobJobs(rawSRR);
     allJPA = [...rawJPA];
     return;
   }
 
-  const email = (currentUser.email || '').toLowerCase().trim();
+  const email = shownEmail();
   rlsOwners = getVisibleJobOwners(email);
+    allSRR = lobJobs(rawSRR);
 
-  allSRR = rawSRR.filter(r => rlsOwners.has(ownerKey(r.jobOwner)) && dirMatches(r) && matchesCurrentLob(r));
+  allSRR = lobJobs(rawSRR).filter(rlsAllows);
   allJPA = rawJPA.filter(r => rlsOwners.has(ownerKey(r.jobOwner)));
 }
+
+// Is this job visible to the person (scoped roles): theirs or their team's
+function rlsAllows(r) { return !rlsOwners || rlsOwners.has(ownerKey(r.jobOwner)); }
 
 // Job-owner names are compared without a " | CODE" suffix, case and extra spaces
 function ownerKey(name) {
@@ -6777,7 +6907,7 @@ function getVisibleJobOwners(email) {
 
   const me = allUsers.find(u => (u.email || '').toLowerCase().trim() === email);
 
-  const myOwnName = ownerKey(me && (me.jobOwnerName || me.name) || currentUser.name || '');
+  const myOwnName = ownerKey(me && (me.jobOwnerName || me.name) || (viewAs || currentUser).name || '');
   if (myOwnName) visible.add(myOwnName);
 
   function collectReports(managerEmail, depth) {
@@ -6797,6 +6927,43 @@ function getVisibleJobOwners(email) {
   collectReports(email, 0);
   visible.delete('');
   return visible;
+}
+
+// ── VIEW AS (Admin) ──────────────────────────────────────────
+// Shows the dashboard with another user's access, as on the Custom Clearance dashboard: the eye
+// button on a user card in the Admin Panel. Same menus, jobs and bell as that user gets. It only
+// looks: neither user's notification status changes. Exit, or reloading the page, ends it.
+function startViewAs(email) {
+  if (!ADMIN_ROLES.includes(currentRole)) return;   // the signed-in user's own role
+  const em = String(email || '').toLowerCase().trim();
+  const u = (window._adminUsers || []).find(x => String(x.email || '').toLowerCase().trim() === em);
+  if (u) switchViewAs({ email: em, name: u.name || em, role: u.role || 'Viewer', active: u.active !== false, at: Date.now() });
+}
+function exitViewAs() { switchViewAs(null); }
+function switchViewAs(target) {
+  viewAs = target;
+  closeDetailPanel();
+  window._usageLoaded = window._teamsRendered = false;   // drawn again for this user
+  if (window.closeMessageCenter) window.closeMessageCenter();
+  applyRLS();
+  Object.keys(msState).forEach(k => { msState[k] = new Set(); updateMsUI(k); });   // filters back to All
+  updateMainMetricsBadges();
+  const page = document.querySelector('.page.active'), id = page ? page.id.replace('page-', '') : '';
+  if (target) openSummary();   // System pages may not be open to this user
+  else if (LOB_PAGES.includes(id)) renderPage(id);
+  updateLobLabel('summary');
+  renderViewAsBanner();
+  if (window.scanPendencies) window.scanPendencies(true);
+  showToast(target ? 'Viewing as ' + esc(target.name) : 'Back to your own view', allSRR.length.toLocaleString() + ' jobs');
+}
+function renderViewAsBanner() {
+  let el = document.getElementById('viewAsBanner');
+  document.body.classList.toggle('view-as', !!viewAs);
+  if (!viewAs) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'viewAsBanner'; document.body.appendChild(el); }
+  el.innerHTML = '<i class="ti ti-eye"></i><span>Viewing as <b>' + esc(viewAs.name) + '</b> · ' + esc(viewAs.role) + ' · ' + allSRR.length.toLocaleString() + ' jobs' +
+    (SEE_ALL_DATA_ROLES.includes(shownRole()) ? ' (all jobs for this role)' : '') + (viewAs.active ? '' : ' · <b>inactive, cannot sign in</b>') + '</span>' +
+    '<button type="button" onclick="exitViewAs()">Exit</button>';
 }
 
 // ── USAGE LOG ────────────────────────────────────────────────
@@ -6853,13 +7020,13 @@ async function loadUsageAnalytics(force) {
     });
 
     // RLS: determine which users this person can see
-    const myEmail      = (currentUser.email || '').toLowerCase().trim();
+    const myEmail      = shownEmail();
 
     let visibleUsers = users;
 
-    if (!USAGE_ALL_USERS_ROLES.includes(currentRole)) {
+    if (!USAGE_ALL_USERS_ROLES.includes(shownRole())) {
       // Zonal Manager / Ops Team Leader: only see their direct reportees
-      if (USAGE_REPORTEES_ROLES.includes(currentRole)) {
+      if (USAGE_REPORTEES_ROLES.includes(shownRole())) {
         visibleUsers = users.filter(u => {
           const mgr = (u.reportingManager || '').toLowerCase().trim();
           return mgr === myEmail;
@@ -7055,7 +7222,7 @@ async function loadAdminPanel(force) {
   if (!force && window._adminLoaded) return;
   if (force) { window._teamsRendered = false; window._usageLoaded = false; }  // they show users too
   // Users (and, on a reload, Ops Mapping) come straight from the database here
-  await refreshAllUsers();
+  const loaded = await refreshAllUsers();
   if (force) {
     try {
       const om = await fetch(MONGO_API, { method:'POST', headers:{'Content-Type':'application/json'},
@@ -7064,6 +7231,7 @@ async function loadAdminPanel(force) {
     } catch (e) { console.warn('[admin] Ops Mapping reload failed:', e); }
   }
   const users = allUsers || [];
+  const search = document.getElementById('adminSearch')?.value || '';
 
   const allZones    = [...new Set(rawSRR.map(r => r.zone).filter(Boolean))].sort();
   const allBranches = [...new Set(rawSRR.map(r => r.jobBranch || r.branch || r.location).filter(Boolean))].sort();
@@ -7091,7 +7259,7 @@ async function loadAdminPanel(force) {
       <button onclick="openSyncUsers()" title="Add accounts for people in the Ops Mapping sheet who don't have one yet, and match names to Ops Mapping" style="display:inline-flex;align-items:center;gap:6px;border:1px solid #bfdbfe;border-radius:8px;padding:7px 16px;font-size:13px;font-weight:500;color:#1d4ed8;background:#eff6ff;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.06)">
         ⇄ Sync Users
       </button>
-      <button onclick="loadAdminPanel(true)" title="Reload users" style="display:inline-flex;align-items:center;gap:6px;border:1px solid #e2e8f0;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:500;color:#0f172a;background:#fff;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.06)">
+      <button onclick="refreshAdminPanel(this)" title="Reload users" style="display:inline-flex;align-items:center;gap:6px;border:1px solid #e2e8f0;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:500;color:#0f172a;background:#fff;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.07)">
         ↻ Refresh
       </button>
       <div style="position:relative;flex:1;max-width:360px">
@@ -7136,9 +7304,14 @@ async function loadAdminPanel(force) {
   h += `</div>`;
 
   document.getElementById('adminContent').innerHTML = h;
+  window._adminLoaded = loaded;   // a failed load is retried on the next visit
   renderAddUserModal(users);
   renderEditUserModal(users);
-  window._adminLoaded = true;
+  if (search) {
+    document.getElementById('adminSearch').value = search;
+    adminFilter(search);
+  }
+  return loaded;
 }
 
 function renderUserCard(u, currentUser) {
@@ -7162,6 +7335,7 @@ function renderUserCard(u, currentUser) {
     <div style="display:flex;align-items:center;justify-content:space-between">
       <span style="font-size:11px;font-weight:600;background:${rc.bg};color:${rc.color};border:1px solid ${rc.border};border-radius:5px;padding:2px 8px">${u.role || ''}</span>
       <div style="display:flex;gap:4px">
+        ${isYou ? '' : `<button onclick="startViewAs('${u.email}')" style="width:26px;height:26px;border:none;background:#f8fafc;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#7c3aed" title="View the dashboard as this user" aria-label="View as ${esc(u.name || u.email)}"><i class="ti ti-eye" style="font-size:14px"></i></button>`}
         <button onclick="openEditUser('${u.email}')" style="width:26px;height:26px;border:none;background:#f8fafc;border-radius:6px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;color:#64748b" title="Edit">✏️</button>
         ${isYou ? '' : `<button onclick="confirmDeleteUser('${u.email}')" style="width:26px;height:26px;border:none;background:#f8fafc;border-radius:6px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;color:#94a3b8" title="Remove">🗑️</button>`}
       </div>
@@ -7283,8 +7457,22 @@ async function refreshAllUsers() {
     const r = await fetch(MONGO_API, { method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ action:'find', collection:'users', filter:{}, limit:2000 }) });
     const d = await r.json();
-    allUsers = d.documents || allUsers;
-  } catch(e) { console.error('[refreshAllUsers] failed:', e); }
+    if (!r.ok || !Array.isArray(d.documents)) throw new Error(d.error || 'HTTP ' + r.status);
+    allUsers = d.documents;
+    return true;
+  } catch(e) { console.error('[refreshAllUsers] failed:', e); return false; }
+}
+
+// Admin Panel's Refresh button: reload the users, keep the search text, and
+// say whether it worked
+async function refreshAdminPanel(btn) {
+  if (btn.disabled) return;
+  btn.disabled = true;
+  btn.style.opacity = '.6';
+  btn.textContent = '↻ Refreshing…';
+  const ok = await loadAdminPanel(true);   // redraws the panel, button included
+  if (ok) showToast('Users refreshed', allUsers.length + ' users');
+  else    showToast('Refresh failed - showing the last loaded users. Try again in a minute.');
 }
 
 async function saveNewUser() {
@@ -7557,11 +7745,20 @@ async function toggleActive(email, active) {
 
 async function confirmDeleteUser(email) {
   if (!confirm('Remove ' + email + ' from the dashboard?')) return;
-  await fetch(MONGO_API, { method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({ action:'deleteOne', collection:'users', filter:{email} })
-  });
-  await refreshAllUsers();
-  loadAdminPanel(true);
+  try {
+    const r = await fetch(MONGO_API, { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ action:'deleteOne', collection:'users', filter:{email} })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'HTTP ' + r.status);
+    if (!d.result || !d.result.deletedCount) throw new Error('user not found');
+  } catch(e) {
+    console.error('[confirmDeleteUser] failed:', e);
+    alert('Could not remove ' + email + ': ' + e.message);
+    return;
+  }
+  await loadAdminPanel(true);
+  showToast('User removed');
 }
 
 // ── SUMMARY PAGE ─────────────────────────────────────────────
@@ -7589,7 +7786,7 @@ const SUMMARY_REPORTS = [
   },
   {
     id:      'revenue-not-billed',
-    title:   'Revenue Not Billed within 3 Days of SOB',
+    title:   'Unbilled Revenue',
     color:   '#dc2626',
     okColor: '#16a34a',
     flag:    r => {
@@ -7601,7 +7798,7 @@ const SUMMARY_REPORTS = [
   },
   {
     id:      'cost-not-posted',
-    title:   'Cost Not Posted within 7 Days of SOB',
+    title:   'Unposted Cost',
     color:   '#dc2626',
     okColor: '#16a34a',
     flag:    r => {
@@ -7656,9 +7853,10 @@ function renderSummary() {
 
   const { cols, label, view } = getColumns(pageId);
   const inPeriod  = filterByDate(allSRR, pageId);
-  const filtered  = applyDropdownFilters(inPeriod, pageId);
+  const filtered  = applyAdditionalFilters(applyDropdownFilters(inPeriod, pageId), pageId);
   populateFilters(pageId, inPeriod);
 
+  if (noLobPicked()) { container.innerHTML = '<table style="width:100%"><tbody>' + emptyStateRow() + '</tbody></table>'; return; }
   if (!cols.length) { container.innerHTML = '<div style="padding:40px;color:#94a3b8;text-align:center">No data for the selected period.</div>'; return; }
 
   // Revenue Not Billed / Cost Not Posted use a genuinely different data
@@ -7671,7 +7869,7 @@ function renderSummary() {
   // those pages instead of silently always showing 0/healthy (the old
   // w.wip/w.accrual field names don't exist on USA's data at all).
   function computeEtdEtaReportStats(sumField) {
-    const etdEtaFiltered = filterEtdEtaByDate(rawWIP, pageId);
+    const etdEtaFiltered = applyAdditionalFilters(filterEtdEtaByDate(rawWIP, pageId), pageId);
     const shipments = groupEtdEtaByShipment(etdEtaFiltered, sumField);
     const totals = {}, flags = {}, flagAmounts = {};
     cols.forEach(c => { totals[c.key] = 0; flags[c.key] = 0; flagAmounts[c.key] = 0; });
@@ -8627,14 +8825,14 @@ function renderOrgChart() {
   const wrap  = document.getElementById('orgChartWrap');
   if (!wrap) return;
 
-  const myEmail = currentUser ? currentUser.email : '';
+  const myEmail = shownEmail();
   const RC = ROLE_COLORS;
   const emailKey = e => String(e || '').toLowerCase().trim();
 
   // Who this viewer sees: see-all roles get everyone; everyone else gets
   // themselves plus everyone under them (Reporting Manager, all levels)
   let users = allPeople;
-  if (!SEE_ALL_DATA_ROLES.includes(currentRole)) {
+  if (!SEE_ALL_DATA_ROLES.includes(shownRole())) {
     const keep = new Set([emailKey(myEmail)]);
     let added = true;
     while (added) {
@@ -8686,7 +8884,7 @@ function renderOrgChart() {
           <div style="font-size:11px;font-weight:600;color:${rc.color};margin-top:2px">${u.role || ''}</div>
           ${directReports.length ? `<div style="font-size:10px;color:#94a3b8;margin-top:1px">${directReports.length} direct report${directReports.length > 1 ? 's' : ''}</div>` : ''}
         </div>
-        ${ADMIN_ROLES.includes(currentRole) ? `<button onclick="openEditUser('${u.email.replace(/'/g,"\\'")}');event.stopPropagation();" 
+        ${ADMIN_ROLES.includes(shownRole()) ? `<button onclick="openEditUser('${u.email.replace(/'/g,"\\'")}');event.stopPropagation();" 
           style="border:none;background:none;cursor:pointer;color:#cbd5e1;font-size:13px;padding:2px;flex-shrink:0;line-height:1"
           title="Edit">✏️</button>` : ''}
       </div>
@@ -8749,6 +8947,22 @@ function renderOrgChart() {
   wrap.innerHTML = chartHtml + adminHtml;
 }
 </script>
+<!-- Message Center: notifications that were not seen in the bell -->
+<div id="cmOverlay" onclick="if(event.target===this)cmClose()">
+  <div class="cm-box" role="dialog" aria-modal="true" aria-label="Comment history"><div class="cm-thread"></div><button type="button" class="cm-x" aria-label="Close" onclick="cmClose()"><i class="ti ti-x"></i></button></div>
+</div>
+<div class="fb-overlay" id="mcOverlay" onclick="if(event.target===this)closeMessageCenter()">
+  <div class="mc-box" role="dialog" aria-modal="true" aria-label="Message Center">
+    <div class="mc-head"><b>Message Center</b><button type="button" id="mcReadAll" onclick="markAllMessagesRead()">Mark all as read</button><button type="button" id="mcClose" onclick="closeMessageCenter()" aria-label="Close"><i class="ti ti-x" style="font-size:16px"></i></button></div>
+    <div class="mc-tabs" role="tablist">
+      <button type="button" role="tab" id="mcTab-missed" aria-selected="true" aria-controls="mcBody" onclick="setMessageTab('missed')">Missed <span class="mc-n">0</span></button>
+      <button type="button" role="tab" id="mcTab-read" aria-selected="false" aria-controls="mcBody" onclick="setMessageTab('read')">Read <span class="mc-n">0</span></button>
+    </div>
+    <div class="mc-body" id="mcBody"></div>
+    <div class="mc-foot">Missed and read pendencies stay here until the job is cleared, for up to 30 days</div>
+  </div>
+</div>
+
 <!-- Feedback Modal -->
 <div class="fb-overlay" id="fbOverlay" onclick="if(event.target===this)closeFeedback()">
   <div class="fb-modal">
@@ -8798,6 +9012,392 @@ function renderOrgChart() {
 </div>
 </div>
 
+
+<script>
+// ── Bell sound ────────────────────────────────────────────────
+// Drawn with the Web Audio API: a struck bell is a few sine partials that fade at
+// different speeds. No audio file, so no download and no licence.
+(function(){
+  const KEY = 'bellMuted', btn = document.getElementById('tbBellSnd');
+  let ctx = null, queued = false, last = 0;
+  const muted = () => { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } };
+  function strike(at, base, vol) {
+    [[1, 1, 1.6], [2, .55, 1.1], [2.76, .35, .8], [4.07, .2, .5], [5.4, .12, .35]].forEach(([ratio, amp, len]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = base * ratio;
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(vol * amp, at + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+      o.connect(g); g.connect(ctx.destination); o.start(at); o.stop(at + len + 0.05);
+    });
+  }
+  function play() { queued = false; last = Date.now(); const t = ctx.currentTime + 0.03; strike(t, 880, .16); strike(t + 0.28, 1174.7, .13); }
+  // Browsers keep a page silent until the first click or key press: ring then instead
+  // One ring at a time: a refresh that also brings new pendencies rings once
+  window.bellSound = function (always) {
+    if (muted() || (!always && Date.now() - last < 4000)) return;
+    last = Date.now();
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'running') return play();
+      queued = true;
+      ctx.resume().then(() => { if (queued) play(); }).catch(() => {});
+    } catch (e) {}
+  };
+  const unlock = () => { if (queued && ctx && !muted()) ctx.resume().then(() => { if (queued) play(); }).catch(() => {}); };
+  ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, unlock, { passive: true }));
+  function paint() {
+    const m = muted();
+    btn.innerHTML = '<i class="ti ti-volume' + (m ? '-off' : '') + '"></i>';
+    btn.title = m ? 'Sound off - click to turn on' : 'Sound on - click to turn off';
+    btn.setAttribute('aria-label', btn.title);
+  }
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
+    const m = !muted();
+    try { localStorage.setItem(KEY, m ? '1' : '0'); } catch (err) {}
+    if (m) queued = false; else window.bellSound(true);
+    paint();
+  });
+  paint();
+})();
+
+// ── New pendencies in the bell ────────────────────────────────
+// A job is new when it is flagged on a report now and was not at the previous look (kept per
+// user in the database, collection notification_state, with a copy in this browser). It stays in the bell for 24 hours, until it is cleared, or until the bell
+// has been opened and closed: a row clicked there is read, the others are missed.
+// Not clicked, not seen in that time, or it fell due while the user was away = missed: it moves to the
+// Message Center (Missed), where it stays until the job is cleared, for up to 30 days. Everything
+// read, in the bell or in the Message Center, is listed under Read for just as long.
+// First look ever: only jobs that fell due today count as new.
+// All LOBs the user may see, whatever filters are on.
+(function(){
+  const DAY = 864e5, KEEP_GONE = 3 * DAY, KEEP_MSG = 30 * DAY;
+  const bell = document.getElementById('tbBell'), list = document.getElementById('tbPendList'), count = document.getElementById('tbBellCount');
+  const REPORTS = [
+    { id: 'ur', title: 'Unbilled Revenue',  icon: 'ti-receipt' },
+    { id: 'uc', title: 'Unposted Cost',     icon: 'ti-coins' },
+  ];
+  let mem = {}, active = [], messages = [];   // messages: missed ones still pending
+  // "View as": that user's bell, worked out from their saved status. Nothing is saved, here or in the database
+  const peeking = () => !!(currentUser && viewAs);
+  const user = () => { try { return currentUser && (viewAs ? viewAs.email : currentUser.email); } catch (e) { return null; } };
+  const load = k => { try { return JSON.parse(localStorage.getItem(k)) || mem[k] || null; } catch (e) { return mem[k] || null; } };
+  const save = (k, v) => { mem[k] = v; if (peeking()) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const keyOf = () => (peeking() ? 'viewAs:' + viewAs.at + ':' : 'pendBell:') + String(user()).toLowerCase();
+  const jobNo = j => String(j.shipmentId || '').trim();
+
+  // Jobs flagged now, by the same rules as the report pages: report -> [{ job, lines }]
+  function flaggedNow() {
+    const out = { ur: [], uc: [] };
+    const mine = rawWIP.filter(r => lobOf(r) && rlsAllows(r) && jobNo(r) && !isNaN(new Date(r.etdEtaNew || NaN)));
+    [['ur', 'unbilledRevenue'], ['uc', 'unpostedCost']].forEach(([id, field]) => {
+      groupEtdEtaByShipment(mine, field).forEach(sh => {
+        if (sh.sum > 0 && etdEtaPastCutoff(sh, ETD_CUTOFF_DAYS[id])) out[id].push({ job: sh, lines: sh.lines.filter(l => (Number(l[field]) || 0) > 0) });
+      });
+    });
+    return out;
+  }
+  // The day the job fell due on this report (midnight), or 0 without a date: 3 days after the
+  // ETD/ETA for Unbilled Revenue, 7 days after it for Unposted Cost
+  function dueAt(f, id) {
+    const raw = f.job.etdEtaNew, d = raw ? new Date(raw) : null;
+    return !d || isNaN(d) ? 0 : new Date(d.getFullYear(), d.getMonth(), d.getDate() + ETD_CUTOFF_DAYS[id]).getTime();
+  }
+
+  // ── Same status on every device ──
+  // One document per user: { _id: email, state: JSON text, updatedAt }. A device reads it, merges
+  // it with its own copy (nothing seen or read on either side is lost), then saves the result.
+  const COLL = 'notification_state', PULL_EVERY = 60000;
+  let busy = false, again = false, lastPull = 0, pulledFor = null, soon = null;
+  async function api(body) {
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 6000);
+    try {
+      const r = await fetch(MONGO_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ collection: COLL }, body)), signal: stop.signal });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return await r.json();
+    } finally { clearTimeout(timer); }
+  }
+  async function pull(email) {
+    const d = (await api({ action: 'findOne', filter: { _id: email } })).document;
+    try { return d && d.state ? JSON.parse(d.state) : null; } catch (e) { return null; }
+  }
+  const sinceOf = v => Array.isArray(v) ? v[0] : v;
+  function mergeState(a, b) {
+    if (!a || !a.at) return b ? Object.assign({}, b, { rungAt: 0 }) : a;
+    if (!b || !b.at) return a;
+    const now = Date.now(), out = { at: Math.max(a.at, b.at), readAt: Math.max(a.readAt || 0, b.readAt || 0), rungAt: a.rungAt || 0, seen: {}, inbox: {} };
+    REPORTS.forEach(({ id }) => {
+      const sa = (a.seen || {})[id] || {}, sb = (b.seen || {})[id] || {}, s = out.seen[id] = Object.assign({}, sa, sb);
+      Object.keys(sa).forEach(no => {
+        if (sb[no] === undefined) return;
+        const x = sinceOf(sa[no]), y = sinceOf(sb[no]);
+        // 0 = already dealt with; it only gives way to a notification that is still inside its 24 hours
+        const since = x && y ? Math.min(x, y) : now - (x || y) < DAY ? x || y : 0;
+        s[no] = Array.isArray(sa[no]) && Array.isArray(sb[no]) ? [since, Math.max(sa[no][1], sb[no][1])] : since;
+      });
+      const ia = (a.inbox || {})[id] || {}, ib = (b.inbox || {})[id] || {}, i = out.inbox[id] = Object.assign({}, ia, ib);
+      Object.keys(ia).forEach(no => { const x = ia[no], y = ib[no]; if (y) i[no] = [Math.min(x[0], y[0]), x[1] || y[1] ? 1 : 0, Math.max(x[2], y[2])]; });
+      // already in the Message Center: a device with an older copy must not bring it back to the bell
+      Object.keys(i).forEach(no => { if (s[no] !== undefined) s[no] = Array.isArray(s[no]) ? [0, s[no][1]] : 0; });
+    });
+    return out;
+  }
+  // What matters in a state, without the clock values that change at every look
+  function gist(s) {
+    if (!s) return '';
+    const flat = o => REPORTS.map(({ id }) => Object.keys((o || {})[id] || {}).sort().map(no => { const v = o[id][no]; return no + ':' + (Array.isArray(v) ? v.slice(0, 2) : v); }));
+    return JSON.stringify([s.readAt || 0, flat(s.seen), flat(s.inbox)]);
+  }
+  async function push(email, st) {
+    const { rungAt, ...shared } = st;   // each device rings for itself
+    await api({ action: 'updateOne', filter: { _id: email }, update: { $set: { state: JSON.stringify(shared), updatedAt: new Date().toISOString() } } });
+  }
+  window.scanPendencies = async function (changed) {
+    cmRedraw();   // runs after every data load, View as and sign-out
+    if (!user()) { active = []; messages = []; pulledFor = null; closeMessageCenter(); return draw(0); }
+    if (!rawSRR.length) return;
+    if (busy) { again = again || !!changed; return; }
+    busy = true;
+    try {
+      const email = String(user()).toLowerCase(), key = keyOf();
+      let remote = null, online = false;
+      if (changed === true || pulledFor !== email || Date.now() - lastPull > PULL_EVERY) {
+        try { remote = await pull(email); online = true; lastPull = Date.now(); pulledFor = email; }
+        catch (e) { console.warn('[bell] status not synced, using this browser\'s copy:', e.message); }
+      }
+      if (!user() || String(user()).toLowerCase() !== email) { again = true; return; }   // signed out or switched meanwhile
+      if (online) { const m = mergeState(load(key), remote); if (m) save(key, m); }
+      look();
+      const st = load(key);
+      if (online && st && !peeking() && (!remote || gist(st) !== gist(remote) || st.at - remote.at > 3600000)) {
+        try { await push(email, st); } catch (e) { pulledFor = null; console.warn('[bell] status not saved, will retry:', e.message); }
+      }
+    } finally {
+      busy = false;
+      if (again) { again = false; setTimeout(() => window.scanPendencies(true), 0); }
+    }
+  };
+  // Something was read here: share it shortly (several clicks go together)
+  function shareSoon() { clearTimeout(soon); soon = setTimeout(() => window.scanPendencies(true), 700); }
+
+  function look() {
+    const now = Date.now(), today = new Date().setHours(0, 0, 0, 0), key = keyOf(), st = load(key);
+    const firstLook = !st || !st.at;
+    const readAt = (st && st.readAt) || 0, next = { at: now, readAt, rungAt: (st && st.rungAt) || 0, seen: {}, inbox: {} };
+    const flagged = flaggedNow(), viewing = bell.classList.contains('open');   // never empty the bell while the user is looking at it
+    active = []; messages = [];
+    REPORTS.forEach(r => {
+      const before = (!firstLook && st.seen && st.seen[r.id]) || {}, seen = next.seen[r.id] = {}, items = [];
+      // inbox: job -> [since, read 0/1, last time it was still pending]
+      const oldBox = (!firstLook && st.inbox && st.inbox[r.id]) || {}, box = next.inbox[r.id] = {};
+      // no charge lines at all = that part of the data did not load: keep what we knew
+      if (r.id !== 'ol' && !rawWIP.length) { next.seen[r.id] = before; next.inbox[r.id] = oldBox; return; }
+      flagged[r.id].forEach(f => {
+        const no = jobNo(f.job), old = before[no], due = dueAt(f, r.id);
+        // number = new since (0 = nothing to tell); [since, gone since] = was cleared or missing for a while
+        let since;
+        if (Array.isArray(old)) since = old[0];
+        else if (old !== undefined) since = old;
+        else if (firstLook) since = due === today ? now : 0;
+        else since = due > st.at && due < now ? due : now;   // fell due while away: from that day
+        if (oldBox[no] && now - oldBox[no][0] < KEEP_MSG) box[no] = [oldBox[no][0], oldBox[no][1], now];
+        if (since && now - since < DAY && (since > readAt || viewing)) items.push(Object.assign({ first: since }, f));
+        else if (since) {
+          if (now - since < KEEP_MSG) {   // the bell was closed, or 24 hours are over: missed, unless its row was clicked (markClicked)
+            if (!box[no]) box[no] = [since, 0, now];
+          }
+          since = 0;
+        }
+        seen[no] = since;
+        if (box[no]) messages.push(Object.assign({ report: r, no, since: box[no][0], read: !!box[no][1] }, f));
+      });
+      Object.keys(before).forEach(no => {
+        if (seen[no] !== undefined) return;
+        const o = before[no], gone = Array.isArray(o) ? o : [o, now];
+        if (now - gone[1] < KEEP_GONE) seen[no] = gone;
+      });
+      Object.keys(oldBox).forEach(no => { if (!box[no] && seen[no] !== undefined && now - oldBox[no][2] < KEEP_GONE && now - oldBox[no][0] < KEEP_MSG) box[no] = oldBox[no]; });
+      if (items.length) active.push({ report: r, items });
+    });
+    const all = active.flatMap(a => a.items);
+    const toRing = all.filter(i => i.first > next.rungAt && i.first > readAt).length;
+    if (toRing) next.rungAt = now;
+    save(key, next);
+    draw(all.filter(i => i.first > next.readAt).length);
+    if (toRing) {
+      if (window.bellShake) window.bellShake();
+      window.bellSound();
+    }
+  }
+
+  // One notification row: report, locations, how many
+  function rowFor(report, items, badge, onOpen) {
+    const by = {}; items.forEach(i => { const b = i.job.location || '(No Branch)'; by[b] = (by[b] || 0) + 1; });
+    const top = Object.entries(by).sort((a, b) => b[1] - a[1]);
+    const where = top.slice(0, 3).map(([b, n]) => b + ' ' + n).join(', ') + (top.length > 3 ? ' +' + (top.length - 3) + ' more' : '');
+    const row = document.createElement('button');
+    row.type = 'button'; row.className = 'tb-pend-row'; row.title = where;
+    row.innerHTML = '<span class="tb-pend-ic"><i class="ti ' + report.icon + '"></i></span><span class="tb-pend-tx"><b></b><span></span></span><span class="tb-pend-n"></span>';
+    row.querySelector('b').textContent = report.title;
+    row.querySelector('.tb-pend-tx span').textContent = where;
+    row.querySelector('.tb-pend-n').textContent = badge;
+    row.addEventListener('click', onOpen);
+    return row;
+  }
+  function openList(report, items, title, sub) {
+    const recs = report.id === 'ol' ? items.map(i => i.job) : items.flatMap(i => i.lines);
+    openDrill(recs, title, sub, report.id === 'ur' ? DV_COLS_WIP_REVENUE : report.id === 'uc' ? DV_COLS_WIP_COST : undefined);
+  }
+
+  function draw(unread) {
+    bell.classList.toggle('has-pend', active.length > 0);
+    bell.classList.toggle('has-count', unread > 0);
+    count.textContent = unread > 99 ? '99+' : unread || '';
+    document.getElementById('tbBellBtn').setAttribute('aria-label', unread ? 'Notifications, ' + unread + ' new pendencies' : 'Notifications');
+    list.textContent = '';
+    active.forEach(({ report, items }) => list.appendChild(rowFor(report, items, items.length.toLocaleString() + ' new', () => {
+      markClicked(report, items);
+      document.getElementById('tbBellBtn').click();   // close the bell
+      openList(report, items, 'New: ' + report.title, 'Last 24 hours');
+    })));
+    drawMessages();
+  }
+
+  // ── Message Center ──
+  let mcTab = 'missed';
+  // A row clicked in the bell: its jobs are read
+  function markClicked(report, items) {
+    const st = user() && load(keyOf()); if (!st) return;
+    st.inbox = st.inbox || {};
+    const box = st.inbox[report.id] = st.inbox[report.id] || {};
+    items.forEach(i => { box[jobNo(i.job)] = [i.first, 1, Date.now()]; });
+    save(keyOf(), st);
+  }
+  function drawMessages() {
+    const missed = messages.filter(m => !m.read), read = messages.filter(m => m.read), onRead = mcTab === 'read', shown = onRead ? read : missed;
+    document.querySelectorAll('.mc-badge').forEach(b => { b.classList.toggle('on', missed.length > 0); b.textContent = missed.length > 99 ? '99+' : missed.length || ''; });
+    document.getElementById('mcReadAll').disabled = !missed.length;
+    [['missed', missed], ['read', read]].forEach(([id, l]) => {
+      const tab = document.getElementById('mcTab-' + id);
+      tab.setAttribute('aria-selected', id === mcTab ? 'true' : 'false');
+      tab.querySelector('.mc-n').textContent = l.length.toLocaleString();
+    });
+    const body = document.getElementById('mcBody'); body.textContent = '';
+    if (!shown.length) { body.innerHTML = onRead ? '<div class="mc-empty"><i class="ti ti-mail-opened"></i>Nothing read yet</div>' : '<div class="mc-empty"><i class="ti ti-circle-check"></i>No missed notifications</div>'; return; }
+    const days = {};
+    shown.forEach(m => { const d = new Date(m.since).setHours(0, 0, 0, 0); (days[d] = days[d] || []).push(m); });
+    Object.keys(days).map(Number).sort((a, b) => b - a).forEach(d => {
+      const h = document.createElement('div'); h.className = 'mc-day'; h.textContent = fmtDate(new Date(d)); body.appendChild(h);
+      REPORTS.forEach(r => {
+        const items = days[d].filter(m => m.report === r); if (!items.length) return;
+        const row = rowFor(r, items, items.length.toLocaleString() + (onRead ? ' read' : ' missed'), () => {
+          if (!onRead) markMessages(items);
+          closeMessageCenter();
+          openList(r, items, (onRead ? 'Read: ' : 'Missed: ') + r.title, fmtDate(new Date(d)));
+        });
+        if (onRead) row.classList.add('read');
+        body.appendChild(row);
+      });
+    });
+  }
+  window.setMessageTab = function (id) { mcTab = id; drawMessages(); document.getElementById('mcBody').scrollTop = 0; };
+  function markMessages(items) {
+    const st = user() && load(keyOf()); if (!st || !st.inbox) return;
+    items.forEach(m => { m.read = true; const e = st.inbox[m.report.id] && st.inbox[m.report.id][m.no]; if (e) e[1] = 1; });
+    save(keyOf(), st); drawMessages(); shareSoon();
+  }
+  window.markAllMessagesRead = () => markMessages(messages.filter(m => !m.read));
+  window.openMessageCenter = function () {
+    if (bell.classList.contains('open')) document.getElementById('tbBellBtn').click();
+    window.setMessageTab('missed');
+    document.getElementById('mcOverlay').classList.add('open');
+    document.getElementById('mcClose').focus();
+  };
+  function closeMessageCenter() { document.getElementById('mcOverlay').classList.remove('open'); }
+  window.closeMessageCenter = closeMessageCenter;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMessageCenter(); });
+  drawMessages();
+
+  window.pendMarkRead = function () {
+    if (!user()) return;
+    const st = load(keyOf());
+    if (st) { st.readAt = Date.now(); save(keyOf(), st); drawMessages(); shareSoon(); }
+    bell.classList.remove('has-count');
+  };
+  // The bell was closed: what it showed moves to the Message Center, clicked rows to Read, the others to Missed
+  window.pendBellClosed = function () {
+    if (!user() || !rawSRR.length || !load(keyOf())) return;
+    look(); shareSoon();
+  };
+  // expires old entries, and picks up jobs that fall due when the day changes
+  setInterval(() => { if (!document.hidden) window.scanPendencies(); }, 15 * 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) window.scanPendencies(); });
+})();
+
+// ── New-data bell ─────────────────────────────────────────────
+// Checks /api/last-updated (one timestamp, no data) only while the tab is visible: when you come
+// back to the tab and every 10 minutes while you look at it. A newer push rings the bell only
+// once it has been quiet for 2 minutes, so it never fires half-way through a sync. (01-Dec-2026)
+(function(){
+  const API = '/api/last-updated', SETTLE = 2 * 60000, EVERY = 3 * 60000;   // check every 3 min (02-Dec-2026, was 10)
+  const bell = document.getElementById('tbBell'), btn = document.getElementById('tbBellBtn');
+  if (!bell || !btn) return;
+  let base = null, shown = null, lastCheck = 0, settleTimer = null, repeatTimer = null, shakeTimer = null;
+  const signedIn = () => { try { return !!currentUser; } catch (e) { return false; } };
+  // Checks use one shared URL so Vercel's edge cache (60 s) answers most of them; the baseline taken right after a data
+  // refresh skips that cache (fresh=1), so a 60 s old answer can never make the bell ring for data already on screen.
+  async function latest(fresh) {
+    try { const r = await fetch(fresh ? API + '?fresh=' + Date.now() : API, fresh ? { cache: 'no-store' } : {}); if (!r.ok) return null;
+      const d = await r.json(); return d && d.lastUpdated ? Date.parse(d.lastUpdated) : null; } catch (e) { return null; }
+  }
+  const fmt = t => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
+  function ring(t) {
+    shown = t;
+    document.getElementById('tbBellWhen').textContent = 'Updated ' + fmt(t);
+    bell.classList.add('has-new');
+    shakeNow();
+    window.bellSound();
+    // keep ringing every 3 s until the bell is opened or the data refreshed, so it is not missed
+    clearInterval(repeatTimer);
+    repeatTimer = setInterval(() => { if (bell.classList.contains('has-new') && !bell.classList.contains('open') && !document.hidden) shakeNow(); }, 3000);
+    if (typeof showToast === 'function') {
+      showToast('New data available', 'Click the bell to refresh the dashboard');
+      const tt = document.getElementById('uiToast');
+      if (tt) { tt.classList.add('is-bell'); clearTimeout(tt._hide); tt._hide = setTimeout(() => tt.classList.remove('show'), 5000); }   // bell icon, shown a bit longer
+    }
+  }
+  function shakeNow() { bell.classList.remove('shake'); void bell.offsetWidth; bell.classList.add('shake'); clearTimeout(shakeTimer); shakeTimer = setTimeout(() => bell.classList.remove('shake'), 1500); }
+  function clearBell() { shown = null; clearInterval(repeatTimer); bell.classList.remove('has-new', 'shake'); }
+  async function check() {
+    if (document.hidden || !signedIn()) return;
+    lastCheck = Date.now();
+    const t = await latest(); if (t == null) return;
+    if (base == null) { base = t; return; }
+    if (t <= base || t === shown) return;
+    const age = Date.now() - t;
+    if (age < SETTLE) { clearTimeout(settleTimer); settleTimer = setTimeout(check, SETTLE - age + 5000); return; }   // push still running
+    ring(t);
+  }
+  // after every data load / refresh: what is on screen now is the baseline
+  window.bellBaseline = async function() { clearBell(); const t = await latest(true); if (t != null) base = t; };
+  setInterval(() => { if (!document.hidden && Date.now() - lastCheck >= EVERY - 1000) check(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastCheck > 60000) check(); });
+  window.addEventListener('focus', () => { if (Date.now() - lastCheck > 60000) check(); });
+  window.bellShake = shakeNow;
+  // The dashboard was refreshed (Refresh button, page reload or sign-in): ring, new pendencies or not
+  window.bellRefreshed = () => { shakeNow(); window.bellSound(); };
+  const setOpen = o => { const was = bell.classList.contains('open'); if (o && !was) window.pendMarkRead(); bell.classList.toggle('open', o); btn.setAttribute('aria-expanded', o ? 'true' : 'false'); if (was && !o) window.pendBellClosed(); };
+  btn.addEventListener('click', e => { e.stopPropagation(); setOpen(!bell.classList.contains('open')); });
+  document.addEventListener('click', e => { if (!bell.contains(e.target)) setOpen(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+  document.getElementById('tbBellGo').addEventListener('click', () => {
+    setOpen(false);
+    const a = document.querySelector('.page.active'), id = a ? a.id.replace('page-', '') : 'summary';
+    if (typeof refreshData === 'function') refreshData(id); else location.reload();
+  });
+})();
+</script>
 
 <script>
 (function () {
