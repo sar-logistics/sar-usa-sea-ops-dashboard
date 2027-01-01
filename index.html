@@ -772,14 +772,15 @@ body.dashboard-blurred .content::after{background:rgba(15,23,42,0)}
 .wn-card video{width:340px;max-width:100%;aspect-ratio:16/9;flex-shrink:0;border-radius:10px;background:#1f3566;display:block}
 .wn-title{font-size:14px;font-weight:700;color:var(--navy-900);margin-bottom:6px}
 .wn-card ul{margin:0;padding-left:18px;font-size:12.5px;line-height:1.7;color:var(--text2)}
-#wn-slot .wn-card{margin:0!important}
+#wn-slot .wn-card{margin:0!important;row-gap:8px;padding-left:16px;padding-right:16px}
 .wn-ch{display:flex;flex-direction:column;gap:1px;margin-top:4px}
 .wn-ch button{display:flex;gap:8px;width:100%;padding:2px 6px;border:0;border-radius:6px;background:none;text-align:left;font:inherit;font-size:12px;line-height:1.5;color:var(--text2);cursor:pointer}
 .wn-ch button span{flex-shrink:0;width:30px;font-variant-numeric:tabular-nums;color:#2a5db0}
 .wn-ch button:hover{background:#eef3fa}.wn-ch button.on{background:#e3ecf8;color:var(--navy-900);font-weight:600}
 .wn-ch button:focus-visible{outline:2px solid #2a78d6;outline-offset:1px}
 .wn-card{flex-wrap:wrap}.wn-card video{flex:1 1 270px;width:auto;min-width:0;max-width:min(340px,100%)}.wn-card>div{flex:1 1 200px;min-width:0}
-@media(max-width:900px){.wn-card{flex-direction:column;align-items:flex-start}}
+.wn-card>.wn-title{flex:0 0 100%;margin:0;text-align:left}
+@media(max-width:900px){.wn-card{flex-direction:column;align-items:flex-start}.wn-card>.wn-title{flex:none}}
 .page.active{display:block;animation:pageFadeIn .35s cubic-bezier(.4,0,.2,1) both}
 @keyframes pageFadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
@@ -1737,9 +1738,9 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
         <div id="summary-charts" style="overflow-y:auto"></div>
         <!-- Training video (sample data). The files keep the older name whats-new.*. It stops when its page is left, so the sound does not go on -->
         <div class="wn-card">
+          <div class="wn-title">Training video (4:02)</div>
           <video controls playsinline ontimeupdate="trainTick(this)" preload="none" poster="/whats-new.jpg?v=ad530e2e" aria-label="Training video: how to use this dashboard"><source src="/whats-new.mp4?v=2ac2937f" type="video/mp4"></video>
           <div>
-            <div class="wn-title">Training video (4:02)</div>
             <div class="wn-ch" role="group" aria-label="Parts of the training video">
               <button type="button" data-t="0.0" onclick="trainGo(0.0)"><span>0:00</span>Start</button>
               <button type="button" data-t="6.76" onclick="trainGo(6.76)"><span>0:06</span>Summary</button>
