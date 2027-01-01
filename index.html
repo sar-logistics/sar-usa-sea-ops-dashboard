@@ -1502,7 +1502,7 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
         <div class="nav-item" data-tooltip="Total Jobs Created in the period" onclick="setPage('total-jobs','Total Jobs Created','Job Related',this)">
           <i class="ti ti-briefcase"></i><span class="nav-item-label">Total Jobs Created</span>
         </div>
-        <div class="nav-item" data-tooltip="Jobs currently open and not yet closed" onclick="setPage('open-jobs','Open Jobs','Job Related',this)">
+        <div class="nav-item" data-tooltip="Jobs not yet operation-locked" onclick="setPage('open-jobs','Open Jobs','Job Related',this)">
           <i class="ti ti-folder-open"></i><span class="nav-item-label">Open Jobs</span><span class="nav-badge hidden" id="badge-open-jobs">0</span>
         </div>
       </div><!-- /sec-pendency-body -->
@@ -1737,19 +1737,19 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
         <div id="summary-charts" style="overflow-y:auto"></div>
         <!-- Training video (sample data). The files keep the older name whats-new.*. It stops when its page is left, so the sound does not go on -->
         <div class="wn-card">
-          <video controls playsinline ontimeupdate="trainTick(this)" preload="none" poster="/whats-new.jpg?v=ad530e2e" aria-label="Training video: how to use this dashboard"><source src="/whats-new.mp4?v=3f04b0e1" type="video/mp4"></video>
+          <video controls playsinline ontimeupdate="trainTick(this)" preload="none" poster="/whats-new.jpg?v=ad530e2e" aria-label="Training video: how to use this dashboard"><source src="/whats-new.mp4?v=2ac2937f" type="video/mp4"></video>
           <div>
-            <div class="wn-title">Training video (4:03)</div>
+            <div class="wn-title">Training video (4:02)</div>
             <div class="wn-ch" role="group" aria-label="Parts of the training video">
               <button type="button" data-t="0.0" onclick="trainGo(0.0)"><span>0:00</span>Start</button>
               <button type="button" data-t="6.76" onclick="trainGo(6.76)"><span>0:06</span>Summary</button>
               <button type="button" data-t="33.24" onclick="trainGo(33.24)"><span>0:33</span>Period, filters and LOB</button>
               <button type="button" data-t="70.4" onclick="trainGo(70.4)"><span>1:10</span>Reports</button>
-              <button type="button" data-t="131.52" onclick="trainGo(131.52)"><span>2:11</span>Job list</button>
-              <button type="button" data-t="152.28" onclick="trainGo(152.28)"><span>2:32</span>Comments</button>
-              <button type="button" data-t="175.16" onclick="trainGo(175.16)"><span>2:55</span>Bell and Message Center</button>
-              <button type="button" data-t="199.2" onclick="trainGo(199.2)"><span>3:19</span>Refresh, menu and help</button>
-              <button type="button" data-t="220.04" onclick="trainGo(220.04)"><span>3:40</span>Your daily routine</button>
+              <button type="button" data-t="131.0" onclick="trainGo(131.0)"><span>2:11</span>Job list</button>
+              <button type="button" data-t="151.76" onclick="trainGo(151.76)"><span>2:31</span>Comments</button>
+              <button type="button" data-t="174.64" onclick="trainGo(174.64)"><span>2:54</span>Bell and Message Center</button>
+              <button type="button" data-t="198.68" onclick="trainGo(198.68)"><span>3:18</span>Refresh, menu and help</button>
+              <button type="button" data-t="219.52" onclick="trainGo(219.52)"><span>3:39</span>Your daily routine</button>
             </div>
           </div>
         </div>
@@ -1831,7 +1831,7 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
           <div class="kpi orange">
             <div class="kpi-top"><span class="kpi-dot orange"></span><span class="kpi-lbl">Open Jobs</span></div>
             <div class="kpi-val orange" id="kv-oj-flagged">—</div>
-            <div class="kpi-sub">Jobs not CMP or CLS</div>
+            <div class="kpi-sub">Jobs not yet operation-locked</div>
           </div>
           <div class="kpi red">
             <div class="kpi-top"><i class="kpi-icon-sm ti ti-percentage red"></i><span class="kpi-lbl">% of such jobs</span></div>
@@ -1841,7 +1841,7 @@ tr:hover td:first-child,tr:hover td.col-grand{background:#f8fbff}
         </div>
 
         <div class="sec-hd">
-          <div class="sec-title">Branch › Job Owner — Open Jobs (Status not CMP or CLS)</div>
+          <div class="sec-title">Branch › Job Owner — Open Jobs (not yet operation-locked)</div>
           <div style="display:flex;align-items:center;gap:6px">
             <div class="sec-ct" id="sc-open-jobs">Loading…</div>
             <div style="width:1px;height:14px;background:var(--border);margin:0 2px"></div>
@@ -9559,8 +9559,8 @@ function renderOrgChart() {
         <button type="button">Your daily routine</button>
       </nav>
       <div class="gd-body" tabindex="-1">
-        <section><div class="gd-hd"><h3>Full training video (4:03)</h3></div>
-          <video controls playsinline preload="none" poster="/whats-new.jpg?v=ad530e2e" aria-label="Full training video"><source src="/whats-new.mp4?v=3f04b0e1" type="video/mp4"></video>
+        <section><div class="gd-hd"><h3>Full training video (4:02)</h3></div>
+          <video controls playsinline preload="none" poster="/whats-new.jpg?v=ad530e2e" aria-label="Full training video"><source src="/whats-new.mp4?v=2ac2937f" type="video/mp4"></video>
           <p style="margin-top:12px">Every step of the video is also written below, with a picture. The pictures use sample data. Click a picture to see it in full size.</p></section>
         <section><div class="gd-hd"><h3>1. Summary</h3><button type="button" class="gd-play" onclick="guideGo(6.76)" aria-label="Watch this part: Summary">▶ Watch this part (0:06)</button></div>
           <div class="gd-step"><h4>1.1 Summary opens first</h4><p>It shows how many jobs need action, across all your reports. A <b>flagged</b> job is one that a report says still needs work.</p><a href="/guide-s-page.jpg?v=b77b8cc8" target="_blank" rel="noopener" title="Open the picture in full size"><img src="/guide-s-page.jpg?v=b77b8cc8" loading="lazy" alt="Summary opens first"></a></div>
@@ -9574,29 +9574,29 @@ function renderOrgChart() {
         <section><div class="gd-hd"><h3>3. Reports</h3><button type="button" class="gd-play" onclick="guideGo(70.4)" aria-label="Watch this part: Reports">▶ Watch this part (1:10)</button></div>
           <div class="gd-step"><h4>3.1 Where the reports are</h4><p>Open them from the menu on the left. The next steps show what each one is for.</p><a href="/guide-r-menu.jpg?v=205463d1" target="_blank" rel="noopener" title="Open the picture in full size"><img src="/guide-r-menu.jpg?v=205463d1" loading="lazy" alt="Where the reports are"></a></div>
           <div class="gd-step"><h4>3.2 Total Jobs Created</h4><p>Shows every job created in the period.</p><a href="/guide-r-total.jpg?v=48a0a227" target="_blank" rel="noopener" title="Open the picture in full size"><img src="/guide-r-total.jpg?v=48a0a227" loading="lazy" alt="Total Jobs Created"></a></div>
-          <div class="gd-step"><h4>3.3 Open Jobs</h4><p>Shows jobs whose status is not CMP or CLS.</p><a href="/guide-r-lock.jpg?v=9ccbee52" target="_blank" rel="noopener" title="Open the picture in full size"><img src="/guide-r-lock.jpg?v=9ccbee52" loading="lazy" alt="Open Jobs"></a></div>
+          <div class="gd-step"><h4>3.3 Open Jobs</h4><p>Shows jobs not yet operation-locked.</p><a href="/guide-r-lock.jpg?v=96eccafe" target="_blank" rel="noopener" title="Open the picture in full size"><img src="/guide-r-lock.jpg?v=96eccafe" loading="lazy" alt="Open Jobs"></a></div>
           <div class="gd-step"><h4>3.4 Unbilled Revenue</h4><p>Shows jobs with revenue still to be billed, with ETD/ETA 3 or more days ago.</p><a href="/guide-r-ub.jpg?v=da035d82" target="_blank" rel="noopener" title="Open the picture in full size"><img src="/guide-r-ub.jpg?v=da035d82" loading="lazy" alt="Unbilled Revenue"></a></div>
           <div class="gd-step"><h4>3.5 Unposted Cost</h4><p>Shows jobs with cost still to be posted, with ETD/ETA 7 or more days ago.</p><a href="/guide-r-uc.jpg?v=2cb5670c" target="_blank" rel="noopener" title="Open the picture in full size"><img src="/guide-r-uc.jpg?v=2cb5670c" loading="lazy" alt="Unposted Cost"></a></div>
           <div class="gd-step"><h4>3.6 Jobs with Losses</h4><p>Shows jobs whose gross profit (GP%) is below 0%.</p><a href="/guide-r-loss.jpg?v=3c30c026" target="_blank" rel="noopener" title="Open the picture in full size"><img src="/guide-r-loss.jpg?v=3c30c026" loading="lazy" alt="Jobs with Losses"></a></div>
           <div class="gd-step"><h4>3.7 Jobs with Profit 0% to 5%</h4><p>Shows jobs whose gross profit is from 0% to under 5%.</p><a href="/guide-r-low.jpg?v=cd5bdd11" target="_blank" rel="noopener" title="Open the picture in full size"><img src="/guide-r-low.jpg?v=cd5bdd11" loading="lazy" alt="Jobs with Profit 0% to 5%"></a></div>
           <div class="gd-step"><h4>3.8 See the job owners</h4><p>Each row is a branch. Click the arrow beside it to see its job owners, or click <b>Expand All</b> to open every row.</p><a href="/guide-report.jpg?v=3b46d936" target="_blank" rel="noopener" title="Open the picture in full size"><img src="/guide-report.jpg?v=3b46d936" loading="lazy" alt="See the job owners"></a></div>
           <div class="gd-step"><h4>3.9 Two useful switches</h4><p>Unbilled Revenue and Unposted Cost have two switches:</p><ul><li><b>Require Ops Lock</b> counts only jobs whose Operation Lock is done.</li><li><b>View by</b> changes the table between job count and amount.</li></ul><a href="/guide-r-sw.jpg?v=b9052923" target="_blank" rel="noopener" title="Open the picture in full size"><img src="/guide-r-sw.jpg?v=b9052923" loading="lazy" alt="Two useful switches"></a></div></section>
-        <section><div class="gd-hd"><h3>4. Job list</h3><button type="button" class="gd-play" onclick="guideGo(131.52)" aria-label="Watch this part: Job list">▶ Watch this part (2:11)</button></div>
+        <section><div class="gd-hd"><h3>4. Job list</h3><button type="button" class="gd-play" onclick="guideGo(131.0)" aria-label="Watch this part: Job list">▶ Watch this part (2:11)</button></div>
           <div class="gd-step"><h4>4.1 Click any number</h4><p>Click a number in any report table to see the jobs behind it.</p><a href="/guide-d-num.jpg?v=a3c2b280" target="_blank" rel="noopener" title="Open the picture in full size"><img src="/guide-d-num.jpg?v=a3c2b280" loading="lazy" alt="Click any number"></a></div>
           <div class="gd-step"><h4>4.2 The job list</h4><ul><li>Use the LOB buttons at the top of the list to see one LOB only.</li><li>Click a column name to sort by it.</li><li>Click <b>Close</b> or press Esc to go back to the report.</li></ul><a href="/guide-detail.jpg?v=f52e7b4f" target="_blank" rel="noopener" title="Open the picture in full size"><img src="/guide-detail.jpg?v=f52e7b4f" loading="lazy" alt="The job list"></a></div>
           <div class="gd-step"><h4>4.3 Filter a column</h4><p>Click the funnel beside a column name, tick the values you want and click <b>Apply</b>. <b>Reset</b> ticks them all again.</p><a href="/guide-d-fun.jpg?v=3ae47207" target="_blank" rel="noopener" title="Open the picture in full size"><img src="/guide-d-fun.jpg?v=3ae47207" loading="lazy" alt="Filter a column"></a></div></section>
-        <section><div class="gd-hd"><h3>5. Comments</h3><button type="button" class="gd-play" onclick="guideGo(152.28)" aria-label="Watch this part: Comments">▶ Watch this part (2:32)</button></div>
+        <section><div class="gd-hd"><h3>5. Comments</h3><button type="button" class="gd-play" onclick="guideGo(151.76)" aria-label="Watch this part: Comments">▶ Watch this part (2:31)</button></div>
           <div class="gd-step"><h4>5.1 Add a comment</h4><ol><li>In a job list, click <b>Add comment</b> beside the job number.</li><li>Type your note and press Enter to save. Use Shift+Enter for a new line.</li></ol><a href="/guide-comment.jpg?v=efd7309c" target="_blank" rel="noopener" title="Open the picture in full size"><img src="/guide-comment.jpg?v=efd7309c" loading="lazy" alt="Add a comment"></a></div>
           <div class="gd-step"><h4>5.2 Change a comment</h4><p>Click the pencil. The older text is kept in <b>History</b>, with name and time, so nothing is lost.</p><a href="/guide-c-edit.jpg?v=72a2960c" target="_blank" rel="noopener" title="Open the picture in full size"><img src="/guide-c-edit.jpg?v=72a2960c" loading="lazy" alt="Change a comment"></a></div>
           <div class="gd-step"><h4>5.3 Comments page</h4><p>It lists every shipment with comments. Search by shipment number, comment or name, see who wrote what and when, and add a new comment there too.</p><a href="/guide-history.jpg?v=aae2271b" target="_blank" rel="noopener" title="Open the picture in full size"><img src="/guide-history.jpg?v=aae2271b" loading="lazy" alt="Comments page"></a></div></section>
-        <section><div class="gd-hd"><h3>6. Bell and Message Center</h3><button type="button" class="gd-play" onclick="guideGo(175.16)" aria-label="Watch this part: Bell and Message Center">▶ Watch this part (2:55)</button></div>
+        <section><div class="gd-hd"><h3>6. Bell and Message Center</h3><button type="button" class="gd-play" onclick="guideGo(174.64)" aria-label="Watch this part: Bell and Message Center">▶ Watch this part (2:54)</button></div>
           <div class="gd-step"><h4>6.1 The bell</h4><p>It rings and shows a number when a job newly needs action. Click it to see the new pendencies by report and branch.</p><ul><li>Click a row to open its jobs. That marks it as read.</li><li>A pendency stays in the bell for one day at most.</li><li>The speaker icon turns the sound on or off.</li></ul><a href="/guide-bell.jpg?v=3ba379d7" target="_blank" rel="noopener" title="Open the picture in full size"><img src="/guide-bell.jpg?v=3ba379d7" loading="lazy" alt="The bell"></a></div>
           <div class="gd-step"><h4>6.2 Missed pendencies</h4><p>Rows you do not click move to <b>Missed</b> in the Message Center when you close the bell. Open the Message Center from the bell or from the menu at the top right, and click a row to see its jobs. <b>Mark all as read</b> moves them all to Read.</p><a href="/guide-mc.jpg?v=35dd846b" target="_blank" rel="noopener" title="Open the picture in full size"><img src="/guide-mc.jpg?v=35dd846b" loading="lazy" alt="Missed pendencies"></a></div>
           <div class="gd-step"><h4>6.3 Read pendencies</h4><p>The <b>Read</b> tab shows the pendencies you have opened. They stay there until the job is cleared, for up to 30 days.</p><a href="/guide-b-read.jpg?v=812d029b" target="_blank" rel="noopener" title="Open the picture in full size"><img src="/guide-b-read.jpg?v=812d029b" loading="lazy" alt="Read pendencies"></a></div></section>
-        <section><div class="gd-hd"><h3>7. Refresh, menu and help</h3><button type="button" class="gd-play" onclick="guideGo(199.2)" aria-label="Watch this part: Refresh, menu and help">▶ Watch this part (3:19)</button></div>
+        <section><div class="gd-hd"><h3>7. Refresh, menu and help</h3><button type="button" class="gd-play" onclick="guideGo(198.68)" aria-label="Watch this part: Refresh, menu and help">▶ Watch this part (3:18)</button></div>
           <div class="gd-step"><h4>7.1 Refresh and the menu</h4><ul><li><b>Refresh</b> loads the latest data and keeps you on the same page.</li><li>The menu button at the top right shows when the data was last updated.</li></ul><a href="/guide-menu.jpg?v=9c645fe9" target="_blank" rel="noopener" title="Open the picture in full size"><img src="/guide-menu.jpg?v=9c645fe9" loading="lazy" alt="Refresh and the menu"></a></div>
           <div class="gd-step"><h4>7.2 Submit a Ticket</h4><p>If something looks wrong, or you have an idea, open the menu and click <b>Submit a Ticket</b>. On a shared computer, use <b>Sign Out</b> when you finish.</p><a href="/guide-f-fb.jpg?v=ac815005" target="_blank" rel="noopener" title="Open the picture in full size"><img src="/guide-f-fb.jpg?v=ac815005" loading="lazy" alt="Submit a Ticket"></a></div></section>
-        <section><div class="gd-hd"><h3>8. Your daily routine</h3><button type="button" class="gd-play" onclick="guideGo(220.04)" aria-label="Watch this part: Your daily routine">▶ Watch this part (3:40)</button></div><ol><li>Open the bell and read the new pendencies.</li><li>Check the missed ones in the Message Center.</li><li>Open your reports and work on the flagged jobs.</li><li>Add a comment, so your team knows the status.</li></ol></section>
+        <section><div class="gd-hd"><h3>8. Your daily routine</h3><button type="button" class="gd-play" onclick="guideGo(219.52)" aria-label="Watch this part: Your daily routine">▶ Watch this part (3:39)</button></div><ol><li>Open the bell and read the new pendencies.</li><li>Check the missed ones in the Message Center.</li><li>Open your reports and work on the flagged jobs.</li><li>Add a comment, so your team knows the status.</li></ol></section>
       </div>
     </div>
   </div>
